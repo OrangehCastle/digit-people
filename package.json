@@ -1,0 +1,16 @@
+{
+  "name": "digital-people",
+  "version": "1.0.0",
+  "description": "Digital People - Neuron Simulation System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.19.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

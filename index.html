@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital People</title>
+<link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24'>🧠</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;600;700;900&display=swap');
+:root{
+  --bg-dark:#f4f5f7;--bg-panel:#ffffff;--bg-surface:#ebedf2;--bg-hover:#dfe1e8;
+  --accent-green:#16a34a;--accent-blue:#2563eb;--accent-cyan:#0891b2;
+  --accent-orange:#ea580c;--accent-pink:#db2777;--accent-yellow:#ca8a04;
+  --accent-purple:#7c3aed;
+  --text-primary:#1a1d26;--text-secondary:#5a6078;--text-dim:#8a8fa8;
+  --border:#d1d5e0;--grid-color:rgba(0,0,0,0.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg-dark);color:var(--text-primary);overflow:hidden;height:100vh;width:100vw;user-select:none}
+
+/* MENU */
+#menu-screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;background:var(--bg-dark);transition:opacity .5s,transform .5s}
+#menu-screen.hidden{opacity:0;pointer-events:none;transform:scale(1.05)}
+.menu-bg{position:absolute;inset:0;background:radial-gradient(ellipse 600px 400px at 30% 40%,rgba(22,163,74,.06) 0%,transparent 70%),radial-gradient(ellipse 500px 500px at 70% 60%,rgba(37,99,235,.05) 0%,transparent 70%)}
+.menu-grid{position:absolute;inset:0;background-image:linear-gradient(var(--grid-color) 1px,transparent 1px),linear-gradient(90deg,var(--grid-color) 1px,transparent 1px);background-size:40px 40px;opacity:.5}
+.menu-content{position:relative;z-index:1;text-align:center}
+.logo-title{font-size:64px;font-weight:900;letter-spacing:-2px;margin-bottom:4px;background:linear-gradient(135deg,var(--accent-green),var(--accent-blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:logoGlow 3s ease-in-out infinite alternate}
+@keyframes logoGlow{0%{filter:drop-shadow(0 0 20px rgba(57,255,110,.3))}100%{filter:drop-shadow(0 0 40px rgba(62,168,255,.4))}}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-secondary);letter-spacing:6px;text-transform:uppercase;margin-bottom:60px}
+.menu-buttons{display:flex;flex-direction:column;gap:14px;width:340px}
+.menu-btn{background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary);padding:18px 28px;border-radius:12px;font-family:'Outfit',sans-serif;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .2s;text-align:left}
+.menu-btn:hover{background:var(--bg-hover);border-color:var(--accent-green);transform:translateY(-2px);box-shadow:0 8px 30px rgba(57,255,110,.1)}
+.menu-btn .icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.menu-btn .label-group{display:flex;flex-direction:column}
+.menu-btn .btn-desc{font-size:12px;font-weight:300;color:var(--text-secondary);margin-top:2px}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:2000;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.active{opacity:1;pointer-events:all}
+.modal-box{background:var(--bg-panel);border:1px solid var(--border);border-radius:16px;padding:36px;width:420px;max-height:80vh;overflow-y:auto}
+.modal-box h2{font-size:22px;font-weight:700;margin-bottom:8px}
+.modal-box p{color:var(--text-secondary);font-size:14px;margin-bottom:24px}
+.modal-input{width:100%;background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary);padding:14px 18px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:15px;outline:none;margin-bottom:12px;transition:border-color .2s}
+.modal-input:focus{border-color:var(--accent-green)}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions button{flex:1;padding:12px;border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--border);transition:all .2s}
+.btn-cancel{background:var(--bg-surface);color:var(--text-secondary)}.btn-cancel:hover{background:var(--bg-hover)}
+.btn-confirm{background:linear-gradient(135deg,var(--accent-green),var(--accent-cyan));color:#0a0b0f;border-color:transparent}.btn-confirm:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(57,255,110,.3)}
+.saved-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;margin-bottom:12px}
+.saved-item{background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all .2s}
+.saved-item:hover{border-color:var(--accent-blue);background:var(--bg-hover)}
+.saved-item .name{font-weight:600}.saved-item .date{font-size:12px;color:var(--text-secondary);font-family:'JetBrains Mono',monospace}
+.saved-item .del-btn{background:rgba(255,77,141,.15);border:none;color:var(--accent-pink);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.saved-item:hover .del-btn{opacity:1}
+
+/* Food picker modal */
+.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.food-pick{background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:6px}
+.food-pick:hover{border-color:var(--accent-green);background:var(--bg-hover)}
+.food-pick .fp-color{width:28px;height:28px;border-radius:6px;border:2px solid rgba(255,255,255,.15)}
+.food-pick .fp-name{font-size:13px;font-weight:600}
+
+/* EDITOR */
+#editor-screen{display:none;flex-direction:column;height:100vh;width:100vw}
+#editor-screen.active{display:flex}
+.top-bar{height:48px;background:var(--bg-panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:16px;flex-shrink:0}
+.top-bar .back-btn{background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:18px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all .2s}
+.top-bar .back-btn:hover{background:var(--bg-hover);color:var(--text-primary)}
+.top-bar .proj-name{font-weight:700;font-size:15px;color:var(--accent-green)}
+.top-bar .creature-name{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-secondary);background:var(--bg-surface);padding:4px 10px;border-radius:6px}
+.top-bar .spacer{flex:1}
+.top-bar .save-btn,.top-bar .sim-btn{background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary);padding:6px 16px;border-radius:8px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.top-bar .save-btn:hover,.top-bar .sim-btn:hover{border-color:var(--accent-green)}
+.top-bar .sim-btn{margin-left:6px}
+.top-bar .sim-btn.running{background:var(--accent-green);color:var(--bg-dark);border-color:var(--accent-green)}
+
+.editor-body{flex:1;display:flex;overflow:hidden}
+.editor-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.divider-h{height:4px;background:var(--bg-panel);cursor:ns-resize;flex-shrink:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.divider-h:hover,.divider-h.dragging{background:var(--accent-green)}
+
+/* World */
+#world-area{flex:1;position:relative;overflow:hidden;background:var(--bg-dark);min-height:100px;transition:background .8s ease}
+.world-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--grid-color) 1px,transparent 1px),linear-gradient(90deg,var(--grid-color) 1px,transparent 1px);background-size:50px 50px;transition:opacity .8s ease}
+.ground-line{position:absolute;left:0;right:0;bottom:30%;height:2px;background:var(--border)}
+.ground-fill{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(to bottom,rgba(0,0,0,.04),rgba(0,0,0,.02));transition:background .8s ease}
+/* Grab range indicator */
+.grab-range{position:absolute;border:1px dashed rgba(57,255,110,.2);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+
+.creature-world{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:grab;transition:filter .2s}
+.creature-world:hover{filter:drop-shadow(0 0 10px rgba(22,163,74,.4))}
+.creature-world .cw-name{font-weight:700;font-size:14px;margin-bottom:6px;white-space:nowrap}
+.creature-body{width:60px;height:60px;border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;gap:10px}
+.creature-eye{width:8px;height:16px;background:#1a1d26;border-radius:2px;transition:all .3s ease}
+/* Expression states */
+.creature-body.expr-happy .creature-eye{height:10px;border-radius:4px 4px 0 0;transform:translateY(2px)}
+.creature-body.expr-sad .creature-eye{height:12px;transform:translateY(-2px)}
+.creature-body.expr-alert .creature-eye{height:20px;width:10px}
+.creature-body.expr-full .creature-eye{height:6px;border-radius:6px;transform:translateY(3px)}
+.creature-body.expr-idle .creature-eye{height:4px;border-radius:4px;transform:translateY(4px)}
+.creature-body.expr-curious .creature-eye{width:10px;height:18px;border-radius:3px}
+/* Mouth */
+.creature-mouth{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);height:4px;border-radius:0 0 6px 6px;background:#1a1d26;transition:all .3s ease;width:12px}
+.creature-body.expr-happy .creature-mouth{width:18px;height:6px;border-radius:0 0 10px 10px}
+.creature-body.expr-sad .creature-mouth{width:14px;height:4px;border-radius:10px 10px 0 0;bottom:8px}
+.creature-body.expr-alert .creature-mouth{width:10px;height:10px;border-radius:50%;bottom:8px}
+.creature-body.expr-full .creature-mouth{width:16px;height:5px;border-radius:0 0 8px 8px}
+.creature-body.expr-idle .creature-mouth{width:8px;height:2px;border-radius:2px}
+.creature-body.expr-curious .creature-mouth{width:8px;height:8px;border-radius:50%;bottom:9px}
+.creature-held{position:absolute;top:-8px;right:-12px;width:20px;height:20px;border-radius:4px;border:2px solid rgba(255,255,255,.3)}
+
+/* Button press animation */
+.func-btn:active,.menu-btn:active,.tb-btn:active,.btn-confirm:active,.btn-cancel:active,.top-bar .save-btn:active,.top-bar .sim-btn:active{transform:scale(.94);transition:transform .05s}
+
+.world-item{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:grab;transition:filter .2s,left .4s ease,top .4s ease,transform .4s ease,opacity .4s ease}
+.world-item:hover{filter:drop-shadow(0 0 8px rgba(255,255,255,.25))}
+.world-item.eating{transform:translate(-50%,-100%) scale(0);opacity:0;transition:transform .8s ease-in,opacity .8s ease-in}
+.world-item .wi-label{font-size:10px;color:var(--text-secondary);font-family:'JetBrains Mono',monospace;margin-top:3px}
+.wi-shape{display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.15)}
+.wi-shape.shape-block{width:44px;height:44px;border-radius:4px}
+.wi-shape.shape-ball{width:38px;height:38px;border-radius:50%}
+.wi-shape.shape-food{width:32px;height:32px;border-radius:8px}
+.wi-shape.shape-item{width:36px;height:36px;border-radius:6px}
+
+.say-bubble{position:absolute;border-radius:12px;padding:6px 12px;font-weight:600;white-space:nowrap;z-index:20;animation:bubbleIn .3s ease,bubbleFade .4s ease 2.8s forwards;pointer-events:none;transform:translateX(-50%);background:#fff;border:2px solid var(--accent-blue);font-size:14px;color:var(--accent-blue);box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.say-bubble::after{content:'';position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:7px solid var(--accent-blue)}
+@keyframes bubbleIn{from{opacity:0;transform:translateX(-50%) scale(.8) translateY(8px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes bubbleFade{to{opacity:0;transform:translateX(-50%) translateY(-12px)}}
+
+/* Eat particles */
+.eat-particle{position:absolute;width:6px;height:6px;border-radius:2px;pointer-events:none;z-index:25;animation:particleFall 1s ease-out forwards}
+@keyframes particleFall{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--px),var(--py)) scale(.3)}
+}
+
+/* Neurons */
+#neuron-area{flex:1;position:relative;overflow:hidden;background:var(--bg-dark);min-height:140px}
+#neuron-area.locked{pointer-events:none}
+#neuron-area.locked::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.15);z-index:50;pointer-events:none}
+.neuron-dots{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(58,63,82,.3) 1px,transparent 1px);background-size:24px 24px}
+#neuron-svg{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+/* Box select */
+.box-select{position:absolute;border:1px dashed var(--accent-blue);background:rgba(37,99,235,.08);z-index:15;pointer-events:none}
+
+.neuron-toolbar{position:absolute;top:10px;left:10px;z-index:20;display:flex;gap:2px}
+.tb-item{position:relative}
+.tb-btn{background:var(--bg-panel);border:1px solid var(--border);color:var(--text-primary);padding:7px 14px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;border-radius:0}
+.tb-item:first-child .tb-btn{border-radius:8px 0 0 8px}
+.tb-item:last-child .tb-btn{border-radius:0 8px 8px 0}
+.tb-btn:hover{background:var(--bg-hover)}
+.tb-btn.active{background:var(--accent-green);color:var(--bg-dark);border-color:var(--accent-green)}
+
+.tb-dropdown{display:none;position:absolute;top:100%;left:0;background:var(--bg-panel);border:1px solid var(--border);border-radius:0 0 10px 10px;min-width:180px;z-index:30;box-shadow:0 12px 40px rgba(0,0,0,.12);max-height:400px;overflow-y:auto}
+.tb-dropdown.open{display:block}
+.dd-cat{padding:9px 16px;font-size:13px;font-weight:700;color:var(--text-primary);cursor:pointer;transition:all .12s;display:flex;align-items:center;justify-content:space-between}
+.dd-cat:hover{background:var(--bg-hover);color:var(--accent-green)}
+.dd-cat .dd-arrow{font-size:14px;transition:transform .2s;color:var(--text-dim)}
+.dd-cat.expanded .dd-arrow{transform:rotate(90deg);color:var(--accent-green)}
+.dd-sub{display:none}
+.dd-sub.open{display:block}
+.dd-item{padding:7px 16px 7px 28px;font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all .12s}
+.dd-item:hover{background:var(--bg-hover);color:var(--accent-green)}
+.dd-item.has-input{display:flex;align-items:center;gap:6px;padding:5px 16px 5px 28px}
+.dd-item.has-input input{width:70px;background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary);padding:4px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none}
+.dd-item.has-input input:focus{border-color:var(--accent-green)}
+.dd-item.has-input button{background:var(--accent-green);border:none;color:var(--bg-dark);padding:4px 8px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer}
+
+.neuron-node{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center}
+.neuron-node .nn-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-secondary);margin-bottom:4px;white-space:nowrap;background:rgba(255,255,255,.9);padding:2px 8px;border-radius:4px;border:1px solid var(--border)}
+.nn-dot{width:28px;height:28px;border-radius:6px;cursor:grab;transition:transform .15s,box-shadow .15s}
+.nn-dot.type-trigger{background:var(--accent-green);box-shadow:0 0 12px rgba(57,255,110,.4)}
+.nn-dot.type-object{background:var(--accent-green);box-shadow:0 0 12px rgba(57,255,110,.4)}
+.nn-dot.type-condition{background:var(--accent-blue);box-shadow:0 0 12px rgba(62,168,255,.4)}
+.nn-dot.type-function{background:var(--accent-orange);box-shadow:0 0 12px rgba(255,138,61,.4)}
+.nn-dot.type-variable{background:var(--accent-purple);box-shadow:0 0 12px rgba(181,122,255,.4)}
+.neuron-node:hover .nn-dot{transform:scale(1.15)}
+.neuron-node.selected .nn-dot{outline:2px solid var(--accent-yellow);outline-offset:3px}
+.neuron-node.connect-source .nn-dot{outline:2px solid var(--accent-green);outline-offset:3px;animation:pulse 1s infinite}
+.neuron-node.firing .nn-dot{animation:fire .5s ease}
+@keyframes pulse{0%,100%{outline-color:var(--accent-green)}50%{outline-color:transparent}}
+@keyframes fire{0%{transform:scale(1)}50%{transform:scale(1.5);filter:brightness(1.5)}100%{transform:scale(1)}}
+
+.actions-col{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:4px}
+.action-label{font-family:'Outfit',sans-serif;font-weight:700;font-size:16px;color:var(--text-secondary);padding:5px 14px;border-radius:6px;transition:all .2s;cursor:pointer;text-align:right}
+.action-label:hover{background:rgba(57,255,110,.08);color:var(--text-primary)}
+.action-label.connected{color:var(--accent-green);text-shadow:0 0 8px rgba(57,255,110,.3)}
+.action-label.connect-hover{background:rgba(57,255,110,.15);color:var(--accent-green);outline:1px dashed var(--accent-green)}
+.action-label.firing{animation:fire .5s ease;color:var(--accent-yellow)!important}
+
+.neuron-status{position:absolute;bottom:10px;left:10px;z-index:10;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);background:rgba(255,255,255,.85);padding:4px 10px;border-radius:6px;border:1px solid var(--border)}
+.neuron-status.active{color:var(--accent-green)}
+
+/* Sidebar */
+#sidebar{width:185px;background:var(--bg-panel);border-left:1px solid var(--border);padding:12px;overflow-y:auto;flex-shrink:0}
+#sidebar h3{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px;margin-top:14px}
+#sidebar h3:first-child{margin-top:0}
+.func-btn{background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary);padding:8px 10px;border-radius:8px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;text-align:left;transition:all .2s;display:flex;align-items:center;gap:7px;width:100%;margin-bottom:4px}
+.func-btn:hover{background:var(--bg-hover);border-color:var(--accent-green)}
+.func-btn .f-icon{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+
+/* Status panel */
+.status-panel{margin-top:14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:11px}
+.status-panel .sp-title{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim);margin-bottom:8px;font-weight:700}
+.status-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.status-row:last-child{margin-bottom:0}
+.status-row .sr-label{color:var(--text-dim);font-family:'JetBrains Mono',monospace;font-size:10px;min-width:52px}
+.status-row .sr-value{color:var(--text-primary);font-weight:600;font-size:12px}
+.status-row .sr-value.mood-happy{color:var(--accent-green)}
+.status-row .sr-value.mood-curious{color:var(--accent-blue)}
+.status-row .sr-value.mood-alert{color:var(--accent-orange)}
+.status-row .sr-value.mood-idle{color:var(--text-secondary)}
+.status-row .sr-value.mood-full{color:var(--accent-cyan)}
+.sr-held-color{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.15);flex-shrink:0}
+.sr-bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.sr-bar-fill{height:100%;border-radius:3px;transition:width .5s ease}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#fff;border:1px solid var(--accent-green);color:var(--text-primary);padding:10px 22px;border-radius:10px;font-size:13px;font-weight:500;z-index:5000;opacity:0;transition:all .3s ease;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.1)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+#import-input{display:none}
+</style>
+</head>
+<body>
+<div id="menu-screen">
+  <div class="menu-bg"></div><div class="menu-grid"></div>
+  <div class="menu-content">
+    <div class="logo-title">Digital People</div>
+    <div class="logo-sub">Neuron Simulation System</div>
+    <div class="menu-buttons">
+      <button class="menu-btn" onclick="showNewProject()"><div class="icon" style="background:rgba(57,255,110,.15)">🧠</div><div class="label-group">New Project<span class="btn-desc">Create a new brain from scratch</span></div></button>
+      <button class="menu-btn" onclick="showLoadProject()"><div class="icon" style="background:rgba(62,168,255,.15)">📂</div><div class="label-group">Load Project<span class="btn-desc">Open a saved project</span></div></button>
+      <button class="menu-btn" onclick="importProject()"><div class="icon" style="background:rgba(255,138,61,.15)">📥</div><div class="label-group">Import Project<span class="btn-desc">Import from file</span></div></button>
+      <button class="menu-btn" onclick="showLANLobbies()"><div class="icon" style="background:rgba(124,58,237,.15)">🌐</div><div class="label-group">LAN Joins<span class="btn-desc">Join or host on your network</span></div></button>
+    </div>
+  </div>
+</div>
+<input type="file" id="import-input" accept=".tbrain,.json,.dpeople">
+<div class="modal-overlay" id="modal-new"><div class="modal-box"><h2>New Project</h2><p>Name your project to get started.</p><input class="modal-input" id="input-proj-name" placeholder="Project name..." autocomplete="off"><div class="modal-actions"><button class="btn-cancel" onclick="closeModals()">Cancel</button><button class="btn-confirm" onclick="createProject()">Create</button></div></div></div>
+<div class="modal-overlay" id="modal-load"><div class="modal-box"><h2>Load Project</h2><p>Select a saved project.</p><div class="saved-list" id="saved-list"></div><div class="modal-actions"><button class="btn-cancel" onclick="closeModals()">Cancel</button></div></div></div>
+<!-- LAN lobby modal -->
+<div class="modal-overlay" id="modal-lan"><div class="modal-box">
+  <h2>🌐 LAN Lobbies</h2>
+  <p>Join someone's project on your network, or host your own.</p>
+  <div id="lan-status" style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Connecting...</div>
+  <div class="saved-list" id="lan-lobby-list" style="margin-bottom:12px"></div>
+  <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:8px">
+    <div style="font-weight:700;margin-bottom:8px">Host your project</div>
+    <input class="modal-input" id="lan-host-name" placeholder="Your name..." autocomplete="off">
+    <div style="font-size:12px;color:var(--text-dim);margin-bottom:8px">Select a saved project to host:</div>
+    <div class="saved-list" id="lan-host-projects" style="max-height:120px"></div>
+  </div>
+  <div class="modal-actions"><button class="btn-cancel" onclick="closeModals();disconnectLAN()">Close</button></div>
+</div></div>
+<!-- Food picker -->
+<div class="modal-overlay" id="modal-food"><div class="modal-box"><h2>Spawn Food</h2><p>Choose what to spawn.</p><div class="food-grid" id="food-grid"></div><div class="modal-actions"><button class="btn-cancel" onclick="closeModals()">Cancel</button></div></div></div>
+
+<div id="editor-screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goToMenu()">◀</button>
+    <span class="proj-name" id="ed-proj-name"></span>
+    <span class="creature-name" id="ed-creature-name"></span>
+    <div class="spacer"></div>
+    <button class="sim-btn" id="sim-btn" onclick="toggleSimulation()">▶ Run Brain</button>
+    <button class="save-btn" onclick="saveProject()">💾 Save</button>
+    <button class="save-btn" onclick="exportProjectFile()" title="Save as .dpeople file">📁 Export</button>
+  </div>
+  <div class="editor-body">
+    <div class="editor-main">
+      <div id="world-area">
+        <div class="world-grid"></div><div class="ground-fill"></div><div class="ground-line"></div>
+        <div id="world-entities"></div>
+      </div>
+      <div class="divider-h" id="divider-h"></div>
+      <div id="neuron-area">
+        <div class="neuron-dots"></div>
+        <svg id="neuron-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="neuron-toolbar">
+          <div class="tb-item"><button class="tb-btn" onclick="toggleAddMenu()">add</button>
+            <div class="tb-dropdown" id="add-dropdown">
+              <div class="dd-cat" onclick="toggleSubCat('conditions')">conditions <span class="dd-arrow">›</span></div><div class="dd-sub" id="sub-conditions"></div>
+              <div class="dd-cat" onclick="toggleSubCat('food')">food <span class="dd-arrow">›</span></div><div class="dd-sub" id="sub-food"></div>
+              <div class="dd-cat" onclick="toggleSubCat('objects')">objects <span class="dd-arrow">›</span></div><div class="dd-sub" id="sub-objects"></div>
+              <div class="dd-cat" onclick="toggleSubCat('functions')">functions <span class="dd-arrow">›</span></div><div class="dd-sub" id="sub-functions"></div>
+              <div class="dd-cat" onclick="toggleSubCat('world_functions')">world functions <span class="dd-arrow">›</span></div><div class="dd-sub" id="sub-world_functions"></div>
+              <div class="dd-cat" onclick="toggleSubCat('variables')">variables <span class="dd-arrow">›</span></div><div class="dd-sub" id="sub-variables"></div>
+            </div>
+          </div>
+          <div class="tb-item"><button class="tb-btn" onclick="deleteSelected()">delete</button></div>
+          <div class="tb-item"><button class="tb-btn" id="edit-btn" onclick="editSelected()">✏️ edit</button></div>
+          <div class="tb-item"><button class="tb-btn" id="connect-btn" onclick="toggleConnectMode()">connect / disconnect</button></div>
+        </div>
+        <div id="neuron-nodes"></div>
+        <div class="actions-col" id="actions-col"></div>
+        <div class="neuron-status" id="neuron-status">nodes: 0 · connections: 0</div>
+      </div>
+    </div>
+    <div id="sidebar">
+      <h3>Interact</h3>
+      <button class="func-btn" onclick="talkToCreature()"><div class="f-icon" style="background:rgba(0,229,208,.15)">💬</div>Talk</button>
+      <button class="func-btn" onclick="showFoodPicker()"><div class="f-icon" style="background:rgba(255,138,61,.15)">🍎</div>Give Food</button>
+      <button class="func-btn" onclick="spawnBlock()"><div class="f-icon" style="background:rgba(62,168,255,.15)">🧱</div>Spawn Block</button>
+      <button class="func-btn" onclick="spawnBall()"><div class="f-icon" style="background:rgba(255,77,141,.15)">⚽</div>Spawn Ball</button>
+      <h3>Items</h3>
+      <button class="func-btn" onclick="spawnItem('key')"><div class="f-icon" style="background:rgba(255,212,59,.15)">🔑</div>Key</button>
+      <button class="func-btn" onclick="spawnItem('box')"><div class="f-icon" style="background:rgba(255,212,59,.15)">📦</div>Box</button>
+      <button class="func-btn" onclick="spawnItem('chair')"><div class="f-icon" style="background:rgba(255,212,59,.15)">🪑</div>Chair</button>
+      <button class="func-btn" onclick="spawnItem('door')"><div class="f-icon" style="background:rgba(139,90,43,.15)">🚪</div>Door</button>
+      <button class="func-btn" onclick="spawnItem('key door')"><div class="f-icon" style="background:rgba(100,100,140,.15)">🔒</div>Key Door</button>
+      <h3>Friends</h3>
+      <button class="func-btn" onclick="addFriend()"><div class="f-icon" style="background:rgba(22,163,74,.15)">➕</div>Add Creature</button>
+      <h3>Music</h3>
+      <button class="func-btn" onclick="toggleMusic()"><div class="f-icon" style="background:rgba(124,58,237,.15)">🎵</div><span id="music-label">Play</span></button>
+      <select id="music-select" style="width:100%;background:var(--bg-surface);border:1px solid var(--border);color:var(--text-primary);padding:6px 8px;border-radius:6px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;outline:none;margin-bottom:4px;cursor:pointer" onchange="changeMusicStyle()">
+        <option value="calm">Calm</option>
+        <option value="happy">Happy</option>
+        <option value="mysterious">Mysterious</option>
+        <option value="sad">Sad</option>
+        <option value="intense">Intense</option>
+      </select>
+      <h3>World</h3>
+      <button class="func-btn" onclick="toggleDayNight()"><div class="f-icon" style="background:rgba(255,212,59,.15)">🌙</div><span id="dn-label">Night</span></button>
+      <button class="func-btn" onclick="clearItems()"><div class="f-icon" style="background:rgba(255,77,141,.15)">🗑️</div>Clear</button>
+      <h3>Creature</h3>
+      <button class="func-btn" onclick="renameCreature()"><div class="f-icon" style="background:rgba(57,255,110,.15)">✏️</div>Rename</button>
+      <button class="func-btn" onclick="changeColor()"><div class="f-icon" style="background:rgba(255,138,61,.15)">🎨</div>Color</button>
+      <div class="status-panel" id="status-panel">
+        <div class="sp-title" id="st-name">Status</div>
+        <div class="status-row"><span class="sr-label">feeling</span><span class="sr-value mood-idle" id="st-feeling">idle</span></div>
+        <div class="status-row"><span class="sr-label">thinking</span><span class="sr-value" id="st-thinking" style="font-style:italic;color:var(--accent-cyan);font-size:11px">...</span></div>
+        <div class="status-row"><span class="sr-label">action</span><span class="sr-value" id="st-action">—</span></div>
+        <div class="status-row"><span class="sr-label">hunger</span><div class="sr-bar-track"><div class="sr-bar-fill" id="st-hunger-bar" style="width:30%;background:var(--accent-orange)"></div></div></div>
+        <div class="status-row"><span class="sr-label">energy</span><div class="sr-bar-track"><div class="sr-bar-fill" id="st-energy-bar" style="width:80%;background:var(--accent-green)"></div></div></div>
+      </div>
+      <div id="extra-status-panels"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const GRAB_RANGE = 0.10; // max distance creature can grab (in world fraction)
+
+const NODE_LIBRARY = {
+  conditions: [
+    {label:'when seeing:',type:'condition'},
+    {label:'when holding:',type:'condition'},
+    {label:'when told:',type:'condition'},
+    {label:'when told something like:',type:'condition'},
+    {label:'when thinking:',type:'condition'},
+    {label:'when near:',type:'condition'},
+    {label:'when hungry:',type:'condition'},
+    {label:'when scared:',type:'condition'},
+    {label:'when night:',type:'condition'},
+    {label:'when day:',type:'condition'},
+    {label:'when dragged:',type:'condition'},
+    {label:'when (_) says:',type:'condition'},
+    {label:'if',type:'condition'},
+  ],
+  food: [
+    {label:'apple',type:'object'},{label:'banana',type:'object'},
+    {label:'meat',type:'object'},{label:'cheese',type:'object'},{label:'water',type:'object'},
+  ],
+  objects: [
+    {label:'block',type:'object'},{label:'ball',type:'object'},
+    {label:'key',type:'object'},{label:'box',type:'object'},
+    {label:'chair',type:'object'},{label:'door',type:'object'},{label:'key door',type:'object'},
+  ],
+  functions: [
+    {label:'say',type:'function'},{label:'think about:',type:'function'},{label:'eat',type:'function'},
+    {label:'sleep',type:'function'},
+    {label:'run',type:'function'},{label:'hide',type:'function'},
+    {label:'cry',type:'function'},{label:'smile',type:'function'},
+    {label:'walk to position',type:'function'},{label:'open door',type:'function'},
+  ],
+  world_functions: [
+    {label:'set day',type:'function'},
+    {label:'set night',type:'function'},
+  ],
+  variables: 'dynamic', // built in buildDropdowns
+};
+
+const ITEM_DEFS = {
+  apple:{color:'#d44040',shape:'food'},banana:{color:'#e8c840',shape:'food'},
+  meat:{color:'#a0504a',shape:'food'},cheese:{color:'#e8d060',shape:'food'},
+  water:{color:'#4a90d0',shape:'food'},block:{color:'#7a6a5a',shape:'block'},
+  ball:{color:'#e8e8e8',shape:'ball'},key:{color:'#d4b040',shape:'item'},
+  box:{color:'#8a7a60',shape:'item'},chair:{color:'#8a6a4a',shape:'item'},
+  door:{color:'#6a4a2a',shape:'block'},['key door']:{color:'#4a4a6a',shape:'block'},
+};
+
+const ACTION_OUTPUTS = ['grab','eat','throw','use','break','walk to it'];
+
+let state={projectName:'',creatureName:'Jim',creatureColor:'#d4b896',creatureX:.3,creatureY:.55,worldItems:[],neurons:[],connections:[],actionOutputs:ACTION_OUTPUTS,isNight:false,nextId:100,
+  inventory:[], // indices of held items, max 2
+  creatures:[],  // additional creatures [{name,color,x,y}]
+};
+let connectMode=false,connectFromId=null,selectedNodeId=null;
+let simRunning=false,simInterval=null;
+
+// Smooth movement target
+let moveTarget=null; // {x,y} or null
+let throwAnim=null;  // {itemIdx, startX, startY, endX, endY, progress}
+const MOVE_SPEED=0.0015; // per frame (normal)
+const WALK_SPEED=0.0007; // per frame (walk to it — slower)
+
+// Creature mood/status — per creature
+let creatureStatus={
+  feeling:'idle',
+  action:'—',
+  thinking:'',
+  hunger:30,
+  energy:80,
+  lastAte:0,
+};
+// Per-creature status for additional creatures
+let creatureStatuses={}; // keyed by creature name lowercase
+// Track what each creature last said (for "when X says:" condition)
+let creatureSaid={}; // keyed by creature name lowercase → string
+
+// Animation loop for smooth movement
+let animFrame=null;
+function startAnimLoop(){
+  if(animFrame) return;
+  function loop(){
+    if(!simRunning){animFrame=null;return;}
+    // Smooth creature movement
+    if(moveTarget){
+      const spd=moveTarget.speed||MOVE_SPEED;
+      const dx=moveTarget.x-state.creatureX,dy=moveTarget.y-state.creatureY;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d>0.015){
+        const newX=state.creatureX+dx/d*Math.min(spd*16,d);
+        const newY=state.creatureY+dy/d*Math.min(spd*16,d);
+        if(!checkBlockCollision(newX,newY)){
+          state.creatureX=newX;state.creatureY=newY;
+        } else { moveTarget=null; } // blocked, stop
+        renderWorld();
+      } else {
+        if(!checkBlockCollision(moveTarget.x,moveTarget.y)){
+          state.creatureX=moveTarget.x;state.creatureY=moveTarget.y;
+        }
+        moveTarget=null;
+        renderWorld();
+      }
+    }
+    // Smooth throw animation (arc to random position)
+    if(throwAnim){
+      throwAnim.progress+=0.04;
+      const t=throwAnim.progress;
+      if(t>=1){
+        // Land
+        const it=state.worldItems[throwAnim.itemIdx];
+        if(it){it.x=throwAnim.endX;it.y=throwAnim.endY;}
+        throwAnim=null;
+        renderWorld();
+      } else {
+        const it=state.worldItems[throwAnim.itemIdx];
+        if(it){
+          // Lerp with arc (parabola upward)
+          it.x=throwAnim.startX+(throwAnim.endX-throwAnim.startX)*t;
+          it.y=throwAnim.startY+(throwAnim.endY-throwAnim.startY)*t - Math.sin(t*Math.PI)*0.12;
+          renderWorld();
+        }
+      }
+    }
+    // Slowly increase hunger, decrease energy
+    if(Math.random()<0.02){creatureStatus.hunger=Math.min(100,creatureStatus.hunger+0.5);}
+    if(Math.random()<0.01){creatureStatus.energy=Math.max(0,creatureStatus.energy-0.3);}
+    // Sleeping restores energy over time
+    if(creatureStatus.action==='sleeping'){
+      creatureStatus.energy=Math.min(100,creatureStatus.energy+0.4);
+    }
+    updateStatusPanel();
+    animFrame=requestAnimationFrame(loop);
+  }
+  animFrame=requestAnimationFrame(loop);
+}
+
+// ===== DROPDOWNS =====
+function buildDropdowns(){
+  ['conditions','food','objects','functions','world_functions'].forEach(cat=>{
+    document.getElementById('sub-'+cat).innerHTML=NODE_LIBRARY[cat].map(n=>
+      `<div class="dd-item" onclick="addNodeFromLib('${cat}','${n.label}')">${n.label}</div>`).join('');
+  });
+  // Variables: string and number with input
+  document.getElementById('sub-variables').innerHTML=`
+    <div class="dd-item has-input">
+      <span>string:</span>
+      <input id="var-str-input" placeholder="text..." onclick="event.stopPropagation()">
+      <button onclick="event.stopPropagation();addVariable('string')">+</button>
+    </div>
+    <div class="dd-item has-input">
+      <span>number:</span>
+      <input id="var-num-input" type="number" placeholder="0" onclick="event.stopPropagation()">
+      <button onclick="event.stopPropagation();addVariable('number')">+</button>
+    </div>
+    <div class="dd-item has-input">
+      <span>position:</span>
+      <input id="var-px-input" type="number" placeholder="x" style="width:40px" onclick="event.stopPropagation()">
+      <input id="var-py-input" type="number" placeholder="y" style="width:40px" onclick="event.stopPropagation()">
+      <button onclick="event.stopPropagation();addVariable('position')">+</button>
+    </div>`;
+}
+
+function addVariable(type){
+  let label,val;
+  if(type==='string'){
+    val=document.getElementById('var-str-input').value.trim();
+    if(!val){toast('Enter a string');return;}
+    label='"'+val+'"';
+  } else if(type==='number'){
+    val=document.getElementById('var-num-input').value;
+    if(val===''){toast('Enter a number');return;}
+    label='#'+val;
+  } else if(type==='position'){
+    const px=document.getElementById('var-px-input').value;
+    const py=document.getElementById('var-py-input').value;
+    if(px===''||py===''){toast('Enter x and y');return;}
+    label='pos('+px+','+py+')';
+    val={x:parseFloat(px)/100,y:parseFloat(py)/100};
+  }
+  state.neurons.push({id:state.nextId++,type:'variable',label,value:val,varType:type,x:150+Math.random()*250,y:60+Math.random()*180});
+  closeAllDropdowns();renderNeurons();playSound('add');toast('Added variable: '+label);
+}
+
+function addNodeFromLib(cat,label){
+  const lib=NODE_LIBRARY[cat];if(!lib||lib==='dynamic')return;
+  const def=lib.find(n=>n.label===label);if(!def)return;
+  state.neurons.push({id:state.nextId++,type:def.type,label:def.label,x:120+Math.random()*280,y:60+Math.random()*180});
+  closeAllDropdowns();renderNeurons();playSound('add');toast('Added: '+label);
+}
+function toggleSubCat(cat){
+  const sub=document.getElementById('sub-'+cat);const o=sub.classList.contains('open');
+  document.querySelectorAll('.dd-sub').forEach(s=>s.classList.remove('open'));
+  document.querySelectorAll('.dd-cat').forEach(c=>c.classList.remove('expanded'));
+  if(!o){sub.classList.add('open');sub.previousElementSibling.classList.add('expanded');}
+}
+function toggleAddMenu(){const dd=document.getElementById('add-dropdown');const o=dd.classList.contains('open');closeAllDropdowns();if(!o)dd.classList.add('open');}
+function closeAllDropdowns(){document.querySelectorAll('.tb-dropdown').forEach(d=>d.classList.remove('open'));}
+document.addEventListener('mousedown',e=>{if(!e.target.closest('.tb-item'))closeAllDropdowns();});
+
+// ===== MENU =====
+function showNewProject(){document.getElementById('modal-new').classList.add('active');setTimeout(()=>document.getElementById('input-proj-name').focus(),100);}
+function showLoadProject(){
+  const saves=getSaves(),list=document.getElementById('saved-list'),entries=Object.entries(saves);
+  list.innerHTML=entries.length===0?'<div style="color:var(--text-dim);text-align:center;padding:30px">No saved projects</div>'
+    :entries.map(([k,v])=>`<div class="saved-item" onclick="loadProject('${k}')"><div><div class="name">${v.projectName}</div><div class="date">${v.creatureName} · ${v.date||''}</div></div><button class="del-btn" onclick="event.stopPropagation();deleteSave('${k}')">✕</button></div>`).join('');
+  document.getElementById('modal-load').classList.add('active');
+}
+function closeModals(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('active'));}
+function createProject(){
+  const pn=document.getElementById('input-proj-name').value.trim();
+  if(!pn){toast('Enter a project name');return;}
+  state={projectName:pn,creatureName:'Jim',creatureColor:'#d4b896',creatureX:.3,creatureY:.55,worldItems:[],
+    neurons:[{id:1,type:'trigger',label:'jim',x:60,y:120}],
+    connections:[],actionOutputs:ACTION_OUTPUTS,isNight:false,nextId:100,inventory:[],creatures:[]};
+  closeModals();openEditor();
+}
+function loadProject(k){const s=getSaves();if(s[k]){state={...s[k]};closeModals();openEditor();}}
+function importProject(){document.getElementById('import-input').click();}
+document.getElementById('import-input').addEventListener('change',function(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.projectName){state=d;openEditor();toast('Imported!');}else toast('Invalid');}catch{toast('Parse error');}};r.readAsText(f);this.value='';});
+function getSaves(){try{return JSON.parse(localStorage.getItem('digitalPeopleSaves')||'{}');}catch{return{};}}
+function setSaves(s){localStorage.setItem('digitalPeopleSaves',JSON.stringify(s));}
+function saveProject(){const s=getSaves();s[state.projectName.toLowerCase().replace(/\s+/g,'_')]={...state,date:new Date().toLocaleDateString()};setSaves(s);toast('Saved!');}
+function exportProjectFile(){
+  const data=JSON.stringify(state,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=(state.projectName||'project').replace(/\s+/g,'_')+'.dpeople';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  playSound('add');toast('Exported as file!');
+}
+function deleteSave(k){const s=getSaves();delete s[k];setSaves(s);showLoadProject();}
+function openEditor(){
+  document.getElementById('menu-screen').classList.add('hidden');document.getElementById('editor-screen').classList.add('active');
+  document.getElementById('ed-proj-name').textContent=state.projectName;document.getElementById('ed-creature-name').textContent=state.creatureName;
+  setCreatureFavicon();
+  buildDropdowns();renderWorld();renderNeurons();updateStatusPanel();rebuildStatusPanels();
+}
+function goToMenu(){stopSimulation();document.getElementById('editor-screen').classList.remove('active');document.getElementById('menu-screen').classList.remove('hidden');setDefaultFavicon();}
+
+function setCreatureFavicon(){
+  const c=state.creatureColor||'#d4b896';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+    <rect x="4" y="6" width="24" height="24" rx="4" fill="${c}"/>
+    <rect x="10" y="13" width="3.5" height="7" rx="1" fill="#2d3040"/>
+    <rect x="18.5" y="13" width="3.5" height="7" rx="1" fill="#2d3040"/>
+  </svg>`;
+  document.getElementById('favicon').href='data:image/svg+xml,'+encodeURIComponent(svg);
+  document.title=state.creatureName+' — '+state.projectName;
+}
+function setDefaultFavicon(){
+  document.getElementById('favicon').href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24'>🧠</text></svg>";
+  document.title='Digital People';
+}
+
+// DIVIDER
+(function(){const div=document.getElementById('divider-h');let d=false;
+div.addEventListener('mousedown',e=>{d=true;div.classList.add('dragging');e.preventDefault();});
+document.addEventListener('mousemove',e=>{if(!d)return;const m=document.querySelector('.editor-main'),r=m.getBoundingClientRect();const ratio=Math.max(.15,Math.min(.85,(e.clientY-r.top)/(r.height-4)));document.getElementById('world-area').style.flex=ratio+'';document.getElementById('neuron-area').style.flex=(1-ratio)+'';renderNeurons();});
+document.addEventListener('mouseup',()=>{d=false;div.classList.remove('dragging');});})();
+
+// ===== WORLD =====
+// Helper: check if inventory contains item name
+function isHolding(name){return state.inventory.some(idx=>state.worldItems[idx]&&state.worldItems[idx].name.toLowerCase()===name);}
+function isInInventory(idx){return state.inventory.includes(idx);}
+function getHeldByName(name){return state.inventory.find(idx=>state.worldItems[idx]&&state.worldItems[idx].name.toLowerCase()===name);}
+
+function renderWorld(){
+  const c=document.getElementById('world-entities');c.innerHTML='';
+  // Main creature (only if it exists)
+  if(state.creatureName){
+    const el=document.createElement('div');el.className='creature-world';
+    el.style.left=(state.creatureX*100)+'%';el.style.top=(state.creatureY*100)+'%';el.style.transform='translate(-50%,-100%)';
+    let heldHTML='';
+    state.inventory.forEach((idx,i)=>{
+      if(state.worldItems[idx]){
+        const hi=state.worldItems[idx];
+        heldHTML+=`<div class="creature-held" style="background:${hi.color||'#888'};right:${-12+i*16}px"></div>`;
+      }
+    });
+    const expr=simRunning?creatureStatus.feeling:'idle';
+    el.innerHTML=`<div class="cw-name">${state.creatureName}</div><div class="creature-body expr-${expr}" style="background:${state.creatureColor}"><div class="creature-eye"></div><div class="creature-eye"></div><div class="creature-mouth"></div>${heldHTML}</div>`;
+    if(!simRunning)el.addEventListener('mousedown',e=>startDragWorld(e,'creature'));
+    c.appendChild(el);
+    // Grab range
+    if(simRunning){
+      const gr=document.createElement('div');gr.className='grab-range';
+      const area=document.getElementById('world-area');
+      const size=GRAB_RANGE*2*Math.min(area.clientWidth,area.clientHeight);
+      gr.style.width=size+'px';gr.style.height=size+'px';
+      gr.style.left=(state.creatureX*100)+'%';gr.style.top=(state.creatureY*100)+'%';
+      c.appendChild(gr);
+    }
+  }
+  // Friends
+  (state.creatures||[]).forEach((cr,ci)=>{
+    const fe=document.createElement('div');fe.className='creature-world';
+    fe.style.left=(cr.x*100)+'%';fe.style.top=(cr.y*100)+'%';fe.style.transform='translate(-50%,-100%)';
+    fe.innerHTML=`<div class="cw-name">${cr.name}</div><div class="creature-body expr-idle" style="background:${cr.color}"><div class="creature-eye"></div><div class="creature-eye"></div><div class="creature-mouth"></div></div>`;
+    if(!simRunning) fe.addEventListener('mousedown',e=>startDragWorld(e,'friend',ci));
+    c.appendChild(fe);
+  });
+  // Items
+  state.worldItems.forEach((item,i)=>{
+    if(isInInventory(i)) return;
+    const d=document.createElement('div');d.className='world-item';
+    d.style.left=(item.x*100)+'%';d.style.top=(item.y*100)+'%';d.style.transform='translate(-50%,-100%)';
+    const def=ITEM_DEFS[item.name]||{color:'#888',shape:'item'};
+    let extra='';
+    if(item.name==='key door'&&item.locked) extra='<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:10px;color:#fff;font-weight:700">🔒</div>';
+    if(item.name==='door'&&item.open) d.style.opacity='0.3';
+    d.innerHTML=`<div class="wi-shape shape-${def.shape}" style="background:${def.color};position:relative">${extra}</div><div class="wi-label">${item.name}</div>`;
+    d.addEventListener('mousedown',e=>startDragWorld(e,'item',i));
+    c.appendChild(d);
+  });
+  document.getElementById('world-area').style.background=state.isNight?'#1a1d26':'var(--bg-dark)';
+  renderBubbles();
+}
+
+let creatureDragging=false;
+
+function startDragWorld(e,type,idx){
+  e.preventDefault();const area=document.getElementById('world-area'),rect=area.getBoundingClientRect();
+  if(type==='creature') creatureDragging=true;
+  const move=ev=>{
+    const x=Math.max(.05,Math.min(.95,(ev.clientX-rect.left)/rect.width));
+    const y=Math.max(.1,Math.min(.72,(ev.clientY-rect.top)/rect.height));
+    if(type==='creature'){state.creatureX=x;state.creatureY=y;}
+    else if(type==='friend'){state.creatures[idx].x=x;state.creatures[idx].y=y;}
+    else{state.worldItems[idx].x=x;state.worldItems[idx].y=y;}
+    renderWorld();
+  };
+  const up=()=>{if(type==='creature') creatureDragging=false;document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up);};
+  document.addEventListener('mousemove',move);document.addEventListener('mouseup',up);
+}
+
+// Block collision — prevents creature from moving through blocks
+function checkBlockCollision(newX,newY){
+  for(const item of state.worldItems){
+    if(item.name==='block'||((item.name==='door'||item.name==='key door')&&!item.open)){
+      const d=dist(newX,newY,item.x,item.y);
+      if(d<0.045) return true; // blocked
+    }
+  }
+  return false;
+}
+
+// Food picker
+function showFoodPicker(){
+  const grid=document.getElementById('food-grid');
+  grid.innerHTML=NODE_LIBRARY.food.map(f=>{
+    const def=ITEM_DEFS[f.label]||{color:'#888'};
+    return `<div class="food-pick" onclick="doSpawnFood('${f.label}')"><div class="fp-color" style="background:${def.color}"></div><div class="fp-name">${f.label}</div></div>`;
+  }).join('');
+  document.getElementById('modal-food').classList.add('active');
+}
+function doSpawnFood(name){
+  const def=ITEM_DEFS[name]||{color:'#888',shape:'food'};
+  state.worldItems.push({name,color:def.color,shape:def.shape,x:.4+Math.random()*.3,y:.25+Math.random()*.35});
+  closeModals();renderWorld();toast('Spawned '+name);
+}
+function spawnBlock(){const d=ITEM_DEFS.block;state.worldItems.push({name:'block',color:d.color,shape:d.shape,x:.5+Math.random()*.2,y:.4+Math.random()*.2});renderWorld();toast('Spawned block');}
+function spawnBall(){const d=ITEM_DEFS.ball;state.worldItems.push({name:'ball',color:d.color,shape:d.shape,x:.55+Math.random()*.2,y:.4+Math.random()*.15});renderWorld();toast('Spawned ball');}
+function spawnItem(name){const d=ITEM_DEFS[name]||{color:'#888',shape:'item'};state.worldItems.push({name,color:d.color,shape:d.shape,x:.4+Math.random()*.3,y:.3+Math.random()*.3});renderWorld();toast('Spawned '+name);}
+function clearItems(){state.worldItems=[];state.holding=null;renderWorld();toast('Cleared');}
+function toggleDayNight(){
+  state.isNight=!state.isNight;
+  document.getElementById('dn-label').textContent=state.isNight?'Day':'Night';
+  const area=document.getElementById('world-area');
+  area.style.background=state.isNight?'#1a1d26':'var(--bg-dark)';
+  area.querySelector('.world-grid').style.opacity=state.isNight?'0.2':'1';
+  area.querySelector('.ground-fill').style.background=state.isNight?'linear-gradient(to bottom,rgba(0,0,0,.2),rgba(0,0,0,.1))':'linear-gradient(to bottom,rgba(0,0,0,.04),rgba(0,0,0,.02))';
+}
+function talkToCreature(){const msg=prompt('Say something to '+state.creatureName+':');if(!msg)return;if(simRunning)state._lastTold=msg;toast('You said: "'+msg+'"');}
+// Active bubbles that track creature position
+let activeBubbles=[];
+function showBubble(text,type){
+  // Only 'say' shows as chat bubble above head (Jim speaking)
+  if(type!=='say') return;
+  const id=Date.now()+Math.random();
+  const bubble={id,text,type};
+  activeBubbles.push(bubble);
+  const dur=3500;
+  setTimeout(()=>{activeBubbles=activeBubbles.filter(b=>b.id!==id);renderBubbles();},dur);
+  renderBubbles();
+}
+function renderBubbles(){
+  document.querySelectorAll('.chat-bubble-wrap').forEach(e=>e.remove());
+  const c=document.getElementById('world-entities');
+  if(!c)return;
+  activeBubbles.forEach((bubble,i)=>{
+    const b=document.createElement('div');
+    b.className='chat-bubble-wrap';
+    b.innerHTML=`<div class="say-bubble">"${bubble.text}"</div>`;
+    b.style.position='absolute';
+    b.style.left=(state.creatureX*100)+'%';
+    b.style.top=((state.creatureY-.18)*100 - i*3.5)+'%';
+    b.style.zIndex=30+i;
+    b.style.pointerEvents='none';
+    c.appendChild(b);
+  });
+}
+function spawnEatParticles(color){
+  const c=document.getElementById('world-entities');
+  for(let i=0;i<12;i++){
+    const p=document.createElement('div');p.className='eat-particle';
+    p.style.left=(state.creatureX*100)+'%';p.style.top=((state.creatureY-.03)*100)+'%';
+    p.style.background=color||'#d44040';
+    p.style.setProperty('--px',(Math.random()*40-20)+'px');
+    p.style.setProperty('--py',(20+Math.random()*30)+'px');
+    p.style.animationDelay=(Math.random()*.3)+'s';
+    c.appendChild(p);setTimeout(()=>p.remove(),1500);
+  }
+}
+function renameCreature(){
+  const names=[state.creatureName,...state.creatures.map(cr=>cr.name)].filter(Boolean);
+  if(names.length===0){toast('No creatures');return;}
+  let target;
+  if(names.length===1) target=names[0];
+  else { target=prompt('Which creature to rename?\n'+names.join(', '));if(!target)return; }
+  const newName=prompt('New name for '+target+':',target);
+  if(!newName||!newName.trim()) return;
+  const trimmed=newName.trim();
+  if(target.toLowerCase()===state.creatureName.toLowerCase()){
+    // Update trigger node label too
+    const trig=state.neurons.find(n=>n.type==='trigger'&&n.label===state.creatureName.toLowerCase());
+    if(trig) trig.label=trimmed.toLowerCase();
+    state.creatureName=trimmed;
+    document.getElementById('ed-creature-name').textContent=state.creatureName;
+    setCreatureFavicon();
+  } else {
+    const cr=state.creatures.find(c=>c.name.toLowerCase()===target.toLowerCase());
+    if(cr){
+      const trig=state.neurons.find(n=>n.type==='trigger'&&n.label===cr.name.toLowerCase());
+      if(trig) trig.label=trimmed.toLowerCase();
+      cr.name=trimmed;
+    }
+  }
+  renderWorld();renderNeurons();
+}
+function changeColor(){
+  const names=[state.creatureName,...state.creatures.map(cr=>cr.name)].filter(Boolean);
+  if(names.length===0){toast('No creatures');return;}
+  let target;
+  if(names.length===1) target=names[0];
+  else { target=prompt('Which creature to recolor?\n'+names.join(', '));if(!target)return; }
+  const cols=['#d4b896','#8bc9a3','#8ba9c9','#c98b8b','#c9b78b','#b78bc9','#c98bba','#6ec9c9'];
+  if(target.toLowerCase()===state.creatureName.toLowerCase()){
+    state.creatureColor=cols[(cols.indexOf(state.creatureColor)+1)%cols.length];
+    setCreatureFavicon();
+  } else {
+    const cr=state.creatures.find(c=>c.name.toLowerCase()===target.toLowerCase());
+    if(cr) cr.color=cols[(cols.indexOf(cr.color)+1)%cols.length];
+  }
+  renderWorld();
+}
+function addFriend(){
+  const name=prompt('Creature name:');
+  if(!name||!name.trim()) return;
+  const n=name.trim();
+  const cols=['#8bc9a3','#8ba9c9','#c98b8b','#c9b78b','#b78bc9','#c98bba','#6ec9c9','#d4b896'];
+  const color=cols[state.creatures.length%cols.length];
+  state.creatures.push({name:n,color,x:.5+Math.random()*.3,y:.4+Math.random()*.2});
+  state.neurons.push({id:state.nextId++,type:'trigger',label:n.toLowerCase(),x:60,y:60+state.creatures.length*80});
+  // Init status for this creature
+  creatureStatuses[n.toLowerCase()]={feeling:'idle',action:'—',thinking:'',hunger:30,energy:80};
+  rebuildStatusPanels();
+  renderWorld();renderNeurons();playSound('add');
+  toast('Added creature: '+n);
+}
+
+function rebuildStatusPanels(){
+  // Update main creature name
+  const stName=document.getElementById('st-name');
+  if(stName) stName.textContent=state.creatureName||'Status';
+  // Rebuild extra panels
+  const container=document.getElementById('extra-status-panels');
+  if(!container) return;
+  container.innerHTML='';
+  (state.creatures||[]).forEach(cr=>{
+    const key=cr.name.toLowerCase();
+    if(!creatureStatuses[key]) creatureStatuses[key]={feeling:'idle',action:'—',thinking:'',hunger:30,energy:80};
+    const s=creatureStatuses[key];
+    const panel=document.createElement('div');
+    panel.className='status-panel';
+    panel.id='status-panel-'+key.replace(/\s+/g,'-');
+    panel.innerHTML=`
+      <div class="sp-title" style="color:${cr.color}">${cr.name}</div>
+      <div class="status-row"><span class="sr-label">feeling</span><span class="sr-value">${s.feeling}</span></div>
+      <div class="status-row"><span class="sr-label">thinking</span><span class="sr-value" style="font-style:italic;color:var(--accent-cyan);font-size:11px">${s.thinking||'...'}</span></div>
+      <div class="status-row"><span class="sr-label">action</span><span class="sr-value">${s.action}</span></div>
+    `;
+    container.appendChild(panel);
+  });
+}
+
+// ===== BRAIN SIMULATION =====
+function toggleSimulation(){if(simRunning)stopSimulation();else startSimulation();}
+function startSimulation(){
+  simRunning=true;state.holding=null;state._lastTold=null;moveTarget=null;
+  creatureStatus={feeling:'curious',action:'thinking...',thinking:'What should I do?',hunger:30,energy:80,lastAte:0};
+  document.getElementById('sim-btn').classList.add('running');document.getElementById('sim-btn').textContent='■ Stop Brain';
+  document.getElementById('neuron-area').classList.add('locked');
+  playSound('start');
+  toast('Brain(s) activated');
+  simInterval=setInterval(brainTick,800);
+  startAnimLoop();
+  brainTick();
+}
+function stopSimulation(){
+  simRunning=false;clearInterval(simInterval);moveTarget=null;throwAnim=null;
+  if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}
+  setFeeling('idle');creatureStatus.action='—';
+  updateStatusPanel();
+  document.getElementById('sim-btn').classList.remove('running');document.getElementById('sim-btn').textContent='▶ Run Brain';
+  document.getElementById('neuron-area').classList.remove('locked');
+  playSound('stop');
+  renderWorld();
+}
+
+// ===== UI SOUNDS =====
+let sfxCtx=null;
+function getSfxCtx(){if(!sfxCtx)sfxCtx=new (window.AudioContext||window.webkitAudioContext)();if(sfxCtx.state==='suspended')sfxCtx.resume();return sfxCtx;}
+function playSound(type){
+  try{
+    const ctx=getSfxCtx(),now=ctx.currentTime;
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.connect(gain);gain.connect(ctx.destination);
+    if(type==='add'){
+      osc.type='sine';osc.frequency.setValueAtTime(600,now);osc.frequency.linearRampToValueAtTime(900,now+.08);
+      gain.gain.setValueAtTime(.12,now);gain.gain.linearRampToValueAtTime(0,now+.15);
+      osc.start(now);osc.stop(now+.15);
+    } else if(type==='delete'){
+      osc.type='sine';osc.frequency.setValueAtTime(500,now);osc.frequency.linearRampToValueAtTime(250,now+.12);
+      gain.gain.setValueAtTime(.1,now);gain.gain.linearRampToValueAtTime(0,now+.15);
+      osc.start(now);osc.stop(now+.15);
+    } else if(type==='move'){
+      osc.type='sine';osc.frequency.value=440;
+      gain.gain.setValueAtTime(.04,now);gain.gain.linearRampToValueAtTime(0,now+.06);
+      osc.start(now);osc.stop(now+.06);
+    } else if(type==='connect'){
+      osc.type='sine';osc.frequency.setValueAtTime(500,now);osc.frequency.linearRampToValueAtTime(700,now+.1);
+      gain.gain.setValueAtTime(.08,now);gain.gain.linearRampToValueAtTime(0,now+.12);
+      osc.start(now);osc.stop(now+.12);
+    } else if(type==='disconnect'){
+      osc.type='triangle';osc.frequency.setValueAtTime(400,now);osc.frequency.linearRampToValueAtTime(200,now+.1);
+      gain.gain.setValueAtTime(.08,now);gain.gain.linearRampToValueAtTime(0,now+.12);
+      osc.start(now);osc.stop(now+.12);
+    } else if(type==='start'){
+      osc.type='sine';osc.frequency.setValueAtTime(400,now);osc.frequency.linearRampToValueAtTime(800,now+.2);
+      gain.gain.setValueAtTime(.1,now);gain.gain.linearRampToValueAtTime(0,now+.25);
+      osc.start(now);osc.stop(now+.25);
+      // second tone
+      const o2=ctx.createOscillator(),g2=ctx.createGain();o2.connect(g2);g2.connect(ctx.destination);
+      o2.type='sine';o2.frequency.value=600;
+      g2.gain.setValueAtTime(0,now+.12);g2.gain.linearRampToValueAtTime(.08,now+.15);g2.gain.linearRampToValueAtTime(0,now+.35);
+      o2.start(now+.12);o2.stop(now+.35);
+    } else if(type==='stop'){
+      osc.type='sine';osc.frequency.setValueAtTime(600,now);osc.frequency.linearRampToValueAtTime(300,now+.2);
+      gain.gain.setValueAtTime(.1,now);gain.gain.linearRampToValueAtTime(0,now+.25);
+      osc.start(now);osc.stop(now+.25);
+    }
+  }catch(e){}
+}
+
+// Expression sounds — only plays when feeling CHANGES
+let lastExpression='idle';
+function setFeeling(newFeeling){
+  if(creatureStatus.feeling===newFeeling) return; // dedup — no sound if same
+  const old=creatureStatus.feeling;
+  creatureStatus.feeling=newFeeling;
+  lastExpression=newFeeling;
+  playExpressionSound(newFeeling);
+}
+function playExpressionSound(expr){
+  try{
+    const ctx=getSfxCtx(),now=ctx.currentTime;
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.connect(gain);gain.connect(ctx.destination);
+    if(expr==='happy'){
+      osc.type='sine';osc.frequency.setValueAtTime(500,now);osc.frequency.linearRampToValueAtTime(800,now+.15);
+      gain.gain.setValueAtTime(.06,now);gain.gain.linearRampToValueAtTime(0,now+.2);
+      osc.start(now);osc.stop(now+.2);
+    } else if(expr==='sad'){
+      osc.type='sine';osc.frequency.setValueAtTime(400,now);osc.frequency.linearRampToValueAtTime(250,now+.3);
+      gain.gain.setValueAtTime(.05,now);gain.gain.linearRampToValueAtTime(0,now+.35);
+      osc.start(now);osc.stop(now+.35);
+    } else if(expr==='alert'){
+      osc.type='triangle';osc.frequency.setValueAtTime(600,now);osc.frequency.setValueAtTime(500,now+.05);osc.frequency.setValueAtTime(600,now+.1);
+      gain.gain.setValueAtTime(.07,now);gain.gain.linearRampToValueAtTime(0,now+.15);
+      osc.start(now);osc.stop(now+.15);
+    } else if(expr==='full'){
+      osc.type='sine';osc.frequency.setValueAtTime(450,now);osc.frequency.linearRampToValueAtTime(550,now+.2);
+      gain.gain.setValueAtTime(.04,now);gain.gain.linearRampToValueAtTime(0,now+.25);
+      osc.start(now);osc.stop(now+.25);
+    } else if(expr==='curious'){
+      osc.type='sine';osc.frequency.setValueAtTime(400,now);osc.frequency.linearRampToValueAtTime(600,now+.1);osc.frequency.linearRampToValueAtTime(500,now+.2);
+      gain.gain.setValueAtTime(.05,now);gain.gain.linearRampToValueAtTime(0,now+.25);
+      osc.start(now);osc.stop(now+.25);
+    } else if(expr==='idle'){
+      osc.type='sine';osc.frequency.value=300;
+      gain.gain.setValueAtTime(.03,now);gain.gain.linearRampToValueAtTime(0,now+.15);
+      osc.start(now);osc.stop(now+.15);
+    }
+  }catch(e){}
+}
+
+function updateStatusPanel(){
+  const heldEl=document.getElementById('st-holding');
+  const feelEl=document.getElementById('st-feeling');
+  const actEl=document.getElementById('st-action');
+  const thinkEl=document.getElementById('st-thinking');
+  const hungerBar=document.getElementById('st-hunger-bar');
+  const energyBar=document.getElementById('st-energy-bar');
+  if(!heldEl)return;
+  // Holding
+  if(state.holding!==null&&state.worldItems[state.holding]){
+    const hi=state.worldItems[state.holding];
+    const def=ITEM_DEFS[hi.name]||{color:'#888'};
+    heldEl.innerHTML=`<span class="sr-held-color" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${def.color};vertical-align:middle;margin-right:4px"></span>${hi.name}`;
+  } else { heldEl.textContent='nothing'; }
+  // Feeling
+  feelEl.textContent=creatureStatus.feeling;
+  feelEl.className='sr-value mood-'+creatureStatus.feeling;
+  // Thinking
+  thinkEl.textContent=creatureStatus.thinking||'...';
+  // Action
+  actEl.textContent=creatureStatus.action;
+  // Bars
+  hungerBar.style.width=creatureStatus.hunger+'%';
+  hungerBar.style.background=creatureStatus.hunger>70?'var(--accent-pink)':'var(--accent-orange)';
+  energyBar.style.width=creatureStatus.energy+'%';
+  energyBar.style.background=creatureStatus.energy<30?'var(--accent-pink)':'var(--accent-green)';
+}
+
+function dist(ax,ay,bx,by){return Math.sqrt((ax-bx)**2+(ay-by)**2);}
+
+// Levenshtein distance for fuzzy string matching
+function levenshtein(a,b){
+  const m=a.length,n=b.length,d=[];
+  for(let i=0;i<=m;i++){d[i]=[i];}
+  for(let j=0;j<=n;j++){d[0][j]=j;}
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  }
+  return d[m][n];
+}
+
+function brainTick(){
+  // Process ALL trigger nodes (each creature has its own)
+  const triggers=state.neurons.filter(n=>n.type==='trigger');
+  for(const trigger of triggers){
+    processTrigger(trigger);
+  }
+  renderWorld();
+}
+
+function processTrigger(trigger){
+  const directIds=state.connections.filter(c=>c.from===trigger.id&&c.to!==undefined).map(c=>c.to);
+  const directNodes=directIds.map(id=>state.neurons.find(n=>n.id===id)).filter(Boolean);
+
+  // Direct functions
+  for(const node of directNodes){
+    if(node.type==='function'){
+      flashNode(trigger.id);flashNode(node.id);
+      executeFunctionNode(node,trigger.label);
+    }
+  }
+
+  // Direct actions
+  const triggerActions=state.connections.filter(c=>c.from===trigger.id&&c.toAction).map(c=>c.toAction);
+  if(triggerActions.length>0){
+    flashNode(trigger.id);
+    for(const action of triggerActions){flashAction(action);}
+  }
+
+  // Condition chains
+  const condNodes=directNodes.filter(n=>n.type==='condition');
+  for(const cond of condNodes){
+    const cl=cond.label.toLowerCase();
+    const chain=getChainFrom(cond.id);
+    const varNodes=chain.filter(n=>n.type==='variable');
+    const objNodes=chain.filter(n=>n.type==='object');
+    const funcNodesInChain=chain.filter(n=>n.type==='function');
+
+    let matchTarget=null;
+    const strVar=varNodes.find(v=>v.varType==='string');
+    if(strVar) matchTarget=strVar.value;
+    else if(objNodes.length>0) matchTarget=objNodes[0].label.toLowerCase();
+    else if(funcNodesInChain.length>0) matchTarget='_any_';
+    else continue;
+
+    const allActions=[];
+    chain.forEach(n=>{
+      state.connections.filter(c=>c.from===n.id&&c.toAction).forEach(c=>allActions.push(c.toAction));
+    });
+    state.connections.filter(c=>c.from===cond.id&&c.toAction).forEach(c=>allActions.push(c.toAction));
+
+    let actionTarget=null;
+    if(objNodes.length>0) actionTarget=objNodes[0].label.toLowerCase();
+
+    let conditionMet=false;
+
+    if(cl==='if'){
+      if(strVar&&state._lastTold&&state._lastTold.toLowerCase().includes(matchTarget.toLowerCase())){
+        conditionMet=true;state._lastTold=null;
+      } else if(!strVar&&objNodes.length>0){
+        if(state.worldItems.some((it,i)=>it.name.toLowerCase()===actionTarget&&!isInInventory(i))) conditionMet=true;
+      } else if(funcNodesInChain.length>0){
+        // Check if any function label matches a current creature state
+        // e.g. "if → sleep" checks if creature is sleeping
+        const directChildren=state.connections.filter(c=>c.from===cond.id&&c.to!==undefined).map(c=>c.to);
+        const directNodes=directChildren.map(id=>state.neurons.find(nn=>nn.id===id)).filter(Boolean);
+        for(const dn of directNodes){
+          const dl=dn.label.toLowerCase();
+          if(dl==='sleep'&&creatureStatus.action==='sleeping'){conditionMet=true;break;}
+          if(dl==='run'&&creatureStatus.action==='running'){conditionMet=true;break;}
+          if(dl==='cry'&&creatureStatus.action==='crying'){conditionMet=true;break;}
+          if(dl==='smile'&&creatureStatus.action==='smiling'){conditionMet=true;break;}
+          if(dl==='hide'&&creatureStatus.action==='hiding'){conditionMet=true;break;}
+          if(dl==='eat'&&creatureStatus.action==='eating'){conditionMet=true;break;}
+          // Also check feeling names
+          if(dl===creatureStatus.feeling){conditionMet=true;break;}
+        }
+      }
+    }
+    else if(cl.includes('when seeing')){
+      const target=actionTarget||matchTarget;
+      if(target!=='_any_'&&state.worldItems.some((it,i)=>it.name.toLowerCase()===target&&state.holding!==i)) conditionMet=true;
+    }
+    else if(cl.includes('when holding')){
+      const target=actionTarget||matchTarget;
+      if(target!=='_any_'&&state.holding!==null&&state.worldItems[state.holding]&&state.worldItems[state.holding].name.toLowerCase()===target) conditionMet=true;
+    }
+    else if(cl.includes('when near')){
+      const target=actionTarget||matchTarget;
+      if(target!=='_any_'&&state.worldItems.some((it,i)=>{if(it.name.toLowerCase()!==target||state.holding===i)return false;return dist(it.x,it.y,state.creatureX,state.creatureY)<0.08;})) conditionMet=true;
+    }
+    else if(cl.includes('when told')){
+      if(state._lastTold&&matchTarget!=='_any_'&&state._lastTold.toLowerCase().includes(matchTarget.toLowerCase())){
+        conditionMet=true;state._lastTold=null;
+      }
+    }
+    else if(cl.includes('when told something like')){
+      if(state._lastTold&&matchTarget!=='_any_'){
+        const toldWords=state._lastTold.toLowerCase().split(/\s+/);
+        const targetWords=matchTarget.toLowerCase().split(/\s+/);
+        const match=targetWords.some(tw=>toldWords.some(sw=>
+          sw===tw||sw.includes(tw)||tw.includes(sw)||
+          (tw.length>3&&sw.length>3&&levenshtein(sw,tw)<=2)
+        ));
+        if(match){conditionMet=true;state._lastTold=null;}
+      }
+    }
+    else if(cl.includes('when hungry')){
+      if(creatureStatus.hunger>60) conditionMet=true;
+    }
+    else if(cl.includes('when scared')){
+      if(creatureStatus.feeling==='alert') conditionMet=true;
+    }
+    else if(cl.includes('when night')){
+      if(state.isNight) conditionMet=true;
+    }
+    else if(cl.includes('when day')){
+      if(!state.isNight) conditionMet=true;
+    }
+    else if(cl.includes('when dragged')){
+      if(creatureDragging) conditionMet=true;
+    }
+    else if(cl.includes('says:')){
+      // "when X says:" — check if creature X last said something matching
+      const creatureName=cond._creatureName||'';
+      if(creatureName){
+        const said=creatureSaid[creatureName.toLowerCase()];
+        if(said&&matchTarget!=='_any_'&&said.toLowerCase().includes(matchTarget.toLowerCase())){
+          conditionMet=true;
+          creatureSaid[creatureName.toLowerCase()]=null; // consume
+        }
+      }
+    }
+
+    if(!conditionMet) continue;
+
+    flashNode(trigger.id);flashNode(cond.id);
+    chain.forEach(n=>flashNode(n.id));
+
+    const target=actionTarget;
+    for(const action of allActions){
+      const a=action.toLowerCase();
+      if(!target&&['grab','eat','throw','use','break','walk to it'].includes(a)) continue;
+      executeAction(action,target||matchTarget);
+    }
+
+    // For "if" conditions, skip the check-node functions and only execute downstream ones
+    let execFuncs=funcNodesInChain;
+    if(cl==='if'){
+      // The direct children of the condition are "check" nodes — skip them, execute their children
+      const directChildIds=state.connections.filter(c=>c.from===cond.id&&c.to!==undefined).map(c=>c.to);
+      const checkIds=new Set(directChildIds);
+      // Get functions that are NOT direct children of the condition (they are the "then" actions)
+      const downstreamFuncs=funcNodesInChain.filter(fn=>!checkIds.has(fn.id));
+      // If there are downstream funcs, use those. Otherwise fall back to all.
+      if(downstreamFuncs.length>0) execFuncs=downstreamFuncs;
+    }
+
+    for(const fn of execFuncs){
+      flashNode(fn.id);
+      executeFunctionNode(fn);
+    }
+  }
+  renderWorld();
+}
+
+// Traverse all connected nodes from a starting node (breadth-first, skips trigger)
+function getChainFrom(startId){
+  const visited=new Set([startId]);
+  const queue=[startId];
+  const result=[];
+  while(queue.length>0){
+    const id=queue.shift();
+    const children=state.connections.filter(c=>c.from===id&&c.to!==undefined).map(c=>c.to);
+    for(const cid of children){
+      if(visited.has(cid)) continue;
+      visited.add(cid);
+      const node=state.neurons.find(n=>n.id===cid);
+      if(node&&node.type!=='trigger'){
+        result.push(node);
+        queue.push(cid);
+      }
+    }
+  }
+  return result;
+}
+
+function executeAction(action,targetName){
+  const a=action.toLowerCase();
+  if(a==='walk to it'){
+    const idx=findItemIdx(targetName);
+    if(idx!==-1){
+      const item=state.worldItems[idx];
+      moveTarget={x:item.x,y:item.y,speed:WALK_SPEED};
+      creatureStatus.action='walking to '+targetName;
+      setFeeling('curious');
+      creatureStatus.thinking='I should go to that '+targetName;
+    }
+  }
+  else if(a==='grab'){
+    const idx=findItemIdx(targetName);
+    if(idx!==-1){
+      const item=state.worldItems[idx];
+      const d=dist(state.creatureX,state.creatureY,item.x,item.y);
+      if(d<=GRAB_RANGE){
+        // Inventory cap: if full, drop oldest item
+        if(state.inventory.length>=2){
+          const dropped=state.inventory.shift();
+          if(state.worldItems[dropped]){
+            state.worldItems[dropped].x=state.creatureX+(Math.random()-.5)*.08;
+            state.worldItems[dropped].y=state.creatureY+0.02;
+          }
+        }
+        item.x=state.creatureX;item.y=state.creatureY;
+        state.inventory.push(idx);
+        creatureStatus.action='grabbed '+targetName;
+        setFeeling('happy');
+        creatureStatus.thinking='I got the '+targetName+'!';
+      } else {
+        creatureStatus.action='too far to grab';
+        setFeeling('alert');
+        creatureStatus.thinking='That '+targetName+' is too far away...';
+      }
+    }
+  }
+  else if(a==='eat'){
+    const hIdx=getHeldByName(targetName);
+    if(hIdx!==undefined&&state.worldItems[hIdx]){
+      const hi=state.worldItems[hIdx];
+      spawnEatParticles(hi.color||ITEM_DEFS[hi.name]?.color||'#d44040');
+      state.inventory=state.inventory.filter(i=>i!==hIdx);
+      creatureStatus.action='eating '+targetName;
+      setFeeling('full');
+      creatureStatus.thinking='Mmm, '+targetName+' is tasty';
+      creatureStatus.hunger=Math.max(0,creatureStatus.hunger-30);
+      creatureStatus.energy=Math.min(100,creatureStatus.energy+10);
+      hi._eating=true;renderWorld();
+      requestAnimationFrame(()=>{document.querySelectorAll('.world-item').forEach(el=>{if(el.querySelector('.wi-label')&&el.querySelector('.wi-label').textContent===hi.name)el.classList.add('eating');});});
+      setTimeout(()=>{const idx2=state.worldItems.indexOf(hi);if(idx2!==-1){state.worldItems.splice(idx2,1);fixInventoryIndices();}renderWorld();},850);
+    }
+  }
+  else if(a==='throw'){
+    const hIdx=getHeldByName(targetName);
+    if(hIdx!==undefined&&state.worldItems[hIdx]){
+      const it=state.worldItems[hIdx];
+      const landX=Math.max(.08,Math.min(.92,Math.random()*.8+.05));
+      const landY=Math.max(.12,Math.min(.68,Math.random()*.5+.1));
+      throwAnim={itemIdx:hIdx,startX:state.creatureX,startY:state.creatureY,endX:landX,endY:landY,progress:0};
+      it.x=state.creatureX;it.y=state.creatureY;
+      state.inventory=state.inventory.filter(i=>i!==hIdx);
+      creatureStatus.action='threw '+targetName;
+      setFeeling('happy');
+      creatureStatus.thinking='Wheee! I threw the '+targetName;
+    }
+  }
+  else if(a==='use'){
+    creatureStatus.action='using '+targetName;
+    setFeeling('curious');
+    creatureStatus.thinking='How do I use this '+targetName+'?';
+    // Box: drops random food
+    if(targetName==='box'){
+      const hIdx=getHeldByName('box');
+      if(hIdx!==undefined){
+        const foods=['apple','banana','meat','cheese','water'];
+        const fname=foods[Math.floor(Math.random()*foods.length)];
+        const def=ITEM_DEFS[fname];
+        state.worldItems.push({name:fname,color:def.color,shape:def.shape,x:state.creatureX+.05,y:state.creatureY});
+        creatureStatus.thinking='A '+fname+' came out of the box!';
+      }
+    }
+    // Key + near key door = unlock
+    if(targetName==='key'&&isHolding('key')){
+      const nearDoor=state.worldItems.find(it=>it.name==='key door'&&it.locked&&dist(it.x,it.y,state.creatureX,state.creatureY)<0.1);
+      if(nearDoor){
+        nearDoor.locked=false;nearDoor.open=true;
+        creatureStatus.thinking='I unlocked the door!';
+        // Consume key
+        const kIdx=getHeldByName('key');
+        if(kIdx!==undefined){state.worldItems.splice(kIdx,1);state.inventory=state.inventory.filter(i=>i!==kIdx);fixInventoryIndices();}
+      }
+    }
+  }
+  else if(a==='break'){
+    const hIdx=getHeldByName(targetName);
+    if(hIdx!==undefined&&state.worldItems[hIdx]){
+      spawnEatParticles('#888');
+      state.worldItems.splice(hIdx,1);
+      state.inventory=state.inventory.filter(i=>i!==hIdx);
+      fixInventoryIndices();
+      creatureStatus.action='broke '+targetName;
+      setFeeling('alert');
+      creatureStatus.thinking='I broke the '+targetName+'!';
+    }
+  }
+  flashAction(action);
+  updateStatusPanel();
+}
+
+// Fix inventory indices after splice
+function fixInventoryIndices(){
+  // Rebuild inventory: remove invalid indices and adjust for removed items
+  state.inventory=state.inventory.filter(idx=>idx<state.worldItems.length&&state.worldItems[idx]);
+}
+
+function executeFunctionNode(fn,creatureName){
+  const fl=fn.label.toLowerCase();
+  const cname=creatureName||state.creatureName.toLowerCase();
+  if(fl==='think about:'){
+    const varIds=state.connections.filter(c=>c.from===fn.id&&c.to!==undefined).map(c=>c.to);
+    const varNodes=varIds.map(id=>state.neurons.find(n=>n.id===id)).filter(Boolean);
+    const strVar=varNodes.find(v=>v.varType==='string');
+    if(strVar){creatureStatus.thinking=strVar.value;}
+    else{creatureStatus.thinking='...';}
+  }
+  else if(fl==='say'){
+    const varIds=state.connections.filter(c=>c.from===fn.id&&c.to!==undefined).map(c=>c.to);
+    const varNodes=varIds.map(id=>state.neurons.find(n=>n.id===id)).filter(Boolean);
+    const strVar=varNodes.find(v=>v.varType==='string');
+    const text=strVar?strVar.value:'...';
+    showBubble(text,'say');
+    creatureStatus.action='saying "'+text+'"';
+    creatureStatus.thinking='I want to say: '+text;
+    // Track what this creature said for "when X says:" conditions
+    creatureSaid[cname]=text;
+    setFeeling('happy');
+  }
+  else if(fl==='walk to position'){
+    const varIds=state.connections.filter(c=>c.from===fn.id&&c.to!==undefined).map(c=>c.to);
+    const varNodes=varIds.map(id=>state.neurons.find(n=>n.id===id)).filter(Boolean);
+    const posVar=varNodes.find(v=>v.varType==='position');
+    if(posVar&&posVar.value){
+      moveTarget={x:posVar.value.x,y:posVar.value.y,speed:WALK_SPEED};
+      creatureStatus.action='walking to pos('+Math.round(posVar.value.x*100)+','+Math.round(posVar.value.y*100)+')';
+      setFeeling('curious');
+      creatureStatus.thinking='I need to go to that spot';
+      showBubble('walking to ('+Math.round(posVar.value.x*100)+','+Math.round(posVar.value.y*100)+')','action');
+    }
+  }
+  else if(fl==='eat'){
+    if(state.inventory.length>0){
+      const hIdx=state.inventory[0];
+      const hi=state.worldItems[hIdx];
+      if(hi){
+        spawnEatParticles(hi.color||'#d44040');
+        creatureStatus.action='eating';setFeeling('full');creatureStatus.thinking='Yum!';
+        creatureStatus.hunger=Math.max(0,creatureStatus.hunger-30);
+        state.inventory=state.inventory.filter(i=>i!==hIdx);
+        hi._eating=true;renderWorld();
+        requestAnimationFrame(()=>{document.querySelectorAll('.world-item').forEach(el=>{if(el.querySelector('.wi-label')&&el.querySelector('.wi-label').textContent===hi.name)el.classList.add('eating');});});
+        setTimeout(()=>{const idx=state.worldItems.indexOf(hi);if(idx!==-1){state.worldItems.splice(idx,1);fixInventoryIndices();}renderWorld();},850);
+      }
+    }
+  }
+  else if(fl==='open door'){
+    const nearDoor=state.worldItems.find(it=>it.name==='door'&&!it.open&&dist(it.x,it.y,state.creatureX,state.creatureY)<0.1);
+    if(nearDoor){
+      nearDoor.open=true;
+      creatureStatus.action='opened door';setFeeling('happy');creatureStatus.thinking='I opened the door!';
+      renderWorld();
+    }
+  }
+  else if(fl==='cry'){setFeeling('sad');creatureStatus.action='crying';creatureStatus.thinking='I feel so sad...';}
+  else if(fl==='smile'){setFeeling('happy');creatureStatus.action='smiling';creatureStatus.thinking='This makes me happy!';}
+  else if(fl==='sleep'){setFeeling('idle');creatureStatus.action='sleeping';creatureStatus.thinking='So tired...zzz';creatureStatus.energy=Math.min(100,creatureStatus.energy+20);}
+  else if(fl==='run'){
+    moveTarget={x:Math.max(.05,Math.min(.95,state.creatureX+(Math.random()-.5)*.3)),y:Math.max(.1,Math.min(.7,state.creatureY+(Math.random()-.5)*.15)),speed:MOVE_SPEED};
+    setFeeling('alert');creatureStatus.action='running';creatureStatus.thinking='Gotta go fast!';
+    creatureStatus.energy=Math.max(0,creatureStatus.energy-5);
+  }
+  else if(fl==='hide'){setFeeling('alert');creatureStatus.action='hiding';creatureStatus.thinking='They can\'t see me...';}
+  else if(fl==='set day'){
+    state.isNight=false;
+    document.getElementById('dn-label').textContent='Night';
+    const area=document.getElementById('world-area');
+    area.style.background='var(--bg-dark)';
+    area.querySelector('.world-grid').style.opacity='1';
+    area.querySelector('.ground-fill').style.background='linear-gradient(to bottom,rgba(0,0,0,.04),rgba(0,0,0,.02))';
+    creatureStatus.thinking='It\'s daytime now';
+  }
+  else if(fl==='set night'){
+    state.isNight=true;
+    document.getElementById('dn-label').textContent='Day';
+    const area=document.getElementById('world-area');
+    area.style.background='#1a1d26';
+    area.querySelector('.world-grid').style.opacity='0.2';
+    area.querySelector('.ground-fill').style.background='linear-gradient(to bottom,rgba(0,0,0,.2),rgba(0,0,0,.1))';
+    creatureStatus.thinking='It\'s nighttime now';
+  }
+  updateStatusPanel();
+}
+
+function findItemIdx(name){
+  let closest=-1,closestD=Infinity;
+  state.worldItems.forEach((it,i)=>{if(it.name.toLowerCase()!==name||isInInventory(i))return;const d=dist(it.x,it.y,state.creatureX,state.creatureY);if(d<closestD){closestD=d;closest=i;}});
+  return closest;
+}
+function moveToward(tx,ty,speed){
+  const dx=tx-state.creatureX,dy=ty-state.creatureY,d=Math.sqrt(dx*dx+dy*dy);
+  if(d>0.02){state.creatureX+=dx/d*Math.min(speed,d);state.creatureY+=dy/d*Math.min(speed,d);}
+}
+function flashNode(id){const el=document.querySelector(`.neuron-node[data-nid="${id}"]`);if(el){el.classList.add('firing');setTimeout(()=>el.classList.remove('firing'),500);}}
+function flashAction(action){const el=document.querySelector(`.action-label[data-action="${action}"]`);if(el){el.classList.add('firing');setTimeout(()=>el.classList.remove('firing'),500);}}
+
+// ===== BOX SELECTION =====
+let selectedNodes=new Set();
+let boxSelecting=false,boxStart=null,boxEl=null;
+
+function initBoxSelect(){
+  const area=document.getElementById('neuron-area');
+  area.addEventListener('mousedown',e=>{
+    if(simRunning||connectMode)return;
+    if(e.target.closest('.neuron-node')||e.target.closest('.neuron-toolbar')||e.target.closest('.actions-col'))return;
+    // Start box select
+    const rect=area.getBoundingClientRect();
+    boxStart={x:e.clientX-rect.left,y:e.clientY-rect.top};
+    boxSelecting=true;
+    boxEl=document.createElement('div');boxEl.className='box-select';
+    boxEl.style.left=boxStart.x+'px';boxEl.style.top=boxStart.y+'px';
+    boxEl.style.width='0';boxEl.style.height='0';
+    area.appendChild(boxEl);
+    // Deselect if not holding shift
+    if(!e.shiftKey){selectedNodeId=null;selectedNodes.clear();renderNeurons();}
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove',e=>{
+    if(!boxSelecting||!boxEl)return;
+    const area=document.getElementById('neuron-area');
+    const rect=area.getBoundingClientRect();
+    const cx=e.clientX-rect.left,cy=e.clientY-rect.top;
+    const x=Math.min(boxStart.x,cx),y=Math.min(boxStart.y,cy);
+    const w=Math.abs(cx-boxStart.x),h=Math.abs(cy-boxStart.y);
+    boxEl.style.left=x+'px';boxEl.style.top=y+'px';
+    boxEl.style.width=w+'px';boxEl.style.height=h+'px';
+  });
+  document.addEventListener('mouseup',e=>{
+    if(!boxSelecting)return;
+    boxSelecting=false;
+    if(boxEl){
+      const bx=parseFloat(boxEl.style.left),by=parseFloat(boxEl.style.top);
+      const bw=parseFloat(boxEl.style.width),bh=parseFloat(boxEl.style.height);
+      if(bw>5&&bh>5){
+        state.neurons.forEach(n=>{
+          const nx=n.x+14,ny=n.y+14;
+          if(nx>=bx&&nx<=bx+bw&&ny>=by&&ny<=by+bh){
+            selectedNodes.add(n.id);
+          }
+        });
+        if(selectedNodes.size>0) selectedNodeId=Array.from(selectedNodes)[0];
+      }
+      boxEl.remove();boxEl=null;
+      renderNeurons();
+    }
+  });
+}
+
+// ===== NEURONS RENDER =====
+function renderNeurons(){
+  const nodesEl=document.getElementById('neuron-nodes'),svg=document.getElementById('neuron-svg'),actionsCol=document.getElementById('actions-col');
+  nodesEl.innerHTML='';svg.innerHTML='';actionsCol.innerHTML='';
+  state.actionOutputs.forEach(action=>{
+    const d=document.createElement('div');d.className='action-label';d.textContent=action;d.dataset.action=action;
+    if(state.connections.some(c=>c.toAction===action))d.classList.add('connected');
+    d.addEventListener('mouseenter',()=>{if(connectMode&&connectFromId!==null)d.classList.add('connect-hover');});
+    d.addEventListener('mouseleave',()=>d.classList.remove('connect-hover'));
+    d.addEventListener('click',e=>{e.stopPropagation();if(!connectMode||connectFromId===null)return;
+      const ex=state.connections.findIndex(c=>c.from===connectFromId&&c.toAction===action);
+      if(ex!==-1){state.connections.splice(ex,1);playSound('disconnect');toast('Disconnected ✕ '+action);}
+      else{state.connections.push({from:connectFromId,toAction:action});playSound('connect');toast('Connected → '+action);}
+      finishConnect();renderNeurons();});
+    actionsCol.appendChild(d);
+  });
+  state.neurons.forEach(n=>{
+    const el=document.createElement('div');el.className='neuron-node';el.dataset.nid=n.id;
+    if(selectedNodeId===n.id||selectedNodes.has(n.id))el.classList.add('selected');
+    if(connectMode&&connectFromId===n.id)el.classList.add('connect-source');
+    el.style.left=n.x+'px';el.style.top=n.y+'px';
+    // Show display label (for editable nodes like "when (_) says:", show filled name)
+    let displayLabel=n.label;
+    if(n.label.includes('(_) says')){
+      displayLabel='when '+(n._creatureName||'_')+' says:';
+    }
+    el.innerHTML=`<div class="nn-label">${displayLabel}</div><div class="nn-dot type-${n.type}"></div>`;
+    el.addEventListener('mousedown',e=>{
+      e.preventDefault();e.stopPropagation();
+      if(simRunning) return; // locked
+      if(connectMode){
+        if(connectFromId===null){connectFromId=n.id;selectedNodeId=n.id;updateStatus('Click target node or action');renderNeurons();}
+        else if(connectFromId!==n.id){
+          const ex=state.connections.findIndex(c=>c.from===connectFromId&&c.to===n.id);
+          if(ex!==-1){state.connections.splice(ex,1);playSound('disconnect');toast('Disconnected!');}
+          else{state.connections.push({from:connectFromId,to:n.id});playSound('connect');toast('Connected!');}
+          finishConnect();renderNeurons();}
+        return;
+      }
+      // Select
+      if(!e.shiftKey&&!selectedNodes.has(n.id)){selectedNodes.clear();}
+      selectedNodeId=n.id;selectedNodes.add(n.id);
+      renderNeurons();
+      // Drag — nodes stick directly to cursor
+      const area=document.getElementById('neuron-area');
+      const areaRect=area.getBoundingClientRect();
+      // Calculate offset from node origin to click point so node doesn't jump
+      const offsets=new Map();
+      selectedNodes.forEach(sid=>{
+        const sn=state.neurons.find(nn=>nn.id===sid);
+        if(sn) offsets.set(sid,{dx:e.clientX-areaRect.left-sn.x,dy:e.clientY-areaRect.top-sn.y});
+      });
+      let hasMoved=false;
+      const onM=ev=>{
+        if(!hasMoved&&(Math.abs(ev.clientX-e.clientX)+Math.abs(ev.clientY-e.clientY))>3){hasMoved=true;playSound('move');}
+        selectedNodes.forEach(sid=>{
+          const sn=state.neurons.find(nn=>nn.id===sid);
+          const off=offsets.get(sid);
+          if(sn&&off){
+            sn.x=Math.max(0,ev.clientX-areaRect.left-off.dx);
+            sn.y=Math.max(0,ev.clientY-areaRect.top-off.dy);
+          }
+        });
+        renderNeurons();
+      };
+      const onU=()=>{document.removeEventListener('mousemove',onM);document.removeEventListener('mouseup',onU);};
+      document.addEventListener('mousemove',onM);document.addEventListener('mouseup',onU);
+    });
+    nodesEl.appendChild(el);
+  });
+  // Curves
+  state.connections.forEach(conn=>{
+    if(conn.to!==undefined){const a=state.neurons.find(n=>n.id===conn.from),b=state.neurons.find(n=>n.id===conn.to);
+      if(a&&b){const col=a.type==='condition'?'var(--accent-blue)':b.type==='variable'?'var(--accent-purple)':'var(--accent-green)';drawCurve(svg,a.x+14,a.y+14,b.x+14,b.y+14,col,3);}}
+  });
+  requestAnimationFrame(()=>{
+    const area=document.getElementById('neuron-area');if(!area)return;const ar=area.getBoundingClientRect();
+    state.connections.forEach(conn=>{if(!conn.toAction)return;const fromN=state.neurons.find(n=>n.id===conn.from);
+      const lbl=actionsCol.querySelector(`[data-action="${conn.toAction}"]`);if(!fromN||!lbl)return;
+      const lr=lbl.getBoundingClientRect();drawCurve(svg,fromN.x+14,fromN.y+14,lr.left-ar.left,lr.top-ar.top+lr.height/2,['grab','eat','walk to it'].includes(conn.toAction)?'var(--accent-green)':'var(--accent-blue)',2.5);});
+  });
+  updateStatus();
+}
+
+// Init box select after DOM ready
+setTimeout(initBoxSelect,100);
+function drawCurve(svg,x1,y1,x2,y2,color,w){
+  const dx=Math.abs(x2-x1)*.55;const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);
+  p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width',w||3);p.setAttribute('stroke-linecap','round');p.setAttribute('opacity','0.7');svg.appendChild(p);
+}
+function editSelected(){
+  if(simRunning){toast("Can't edit while brain is running");return;}
+  if(selectedNodeId===null){toast('Select a node first');return;}
+  const node=state.neurons.find(n=>n.id===selectedNodeId);
+  if(!node){toast('Node not found');return;}
+  // Only "when (_) says:" is editable for now
+  if(node.label.includes('(_) says')){
+    const names=[state.creatureName,...(state.creatures||[]).map(cr=>cr.name)];
+    const current=node._creatureName||'';
+    const pick=prompt('Which creature should this listen to?\nAvailable: '+names.join(', '),current);
+    if(pick&&pick.trim()){
+      node._creatureName=pick.trim();
+      renderNeurons();playSound('add');
+      toast('Set to: when '+pick.trim()+' says:');
+    }
+  } else {
+    toast('This node is not editable');
+  }
+}
+function finishConnect(){connectFromId=null;updateStatus('Click a source node…');}
+function toggleConnectMode(){connectMode=!connectMode;connectFromId=null;document.getElementById('connect-btn').classList.toggle('active',connectMode);if(connectMode){updateStatus('Connect mode ON — click source node');toast('Connect mode ON');}else{updateStatus();toast('Connect mode OFF');}renderNeurons();}
+function exitConnectMode(){connectMode=false;connectFromId=null;document.getElementById('connect-btn').classList.remove('active');updateStatus();renderNeurons();}
+function deleteSelected(){
+  if(simRunning){toast("Can't edit while brain is running");return;}
+  // Multi-select delete
+  if(selectedNodes.size>1){
+    const toDelete=Array.from(selectedNodes);
+    toDelete.forEach(id=>{
+      const n=state.neurons.find(nn=>nn.id===id);
+      if(n&&n.type==='trigger'){
+        if(n.label===state.creatureName.toLowerCase()){
+          // Main creature — promote next or clear
+          if(state.creatures.length>0){
+            const next=state.creatures.shift();
+            state.creatureName=next.name;state.creatureColor=next.color;
+            state.creatureX=next.x;state.creatureY=next.y;
+            document.getElementById('ed-creature-name').textContent=state.creatureName;
+            setCreatureFavicon();
+          } else {
+            state.creatureName='';state.creatureColor='#d4b896';
+            state.creatureX=-1;state.creatureY=-1;
+            document.getElementById('ed-creature-name').textContent='(none)';
+          }
+        } else {
+          const crIdx=(state.creatures||[]).findIndex(cr=>cr.name.toLowerCase()===n.label);
+          if(crIdx!==-1){delete creatureStatuses[state.creatures[crIdx].name.toLowerCase()];state.creatures.splice(crIdx,1);}
+        }
+      }
+    });
+    state.neurons=state.neurons.filter(n=>!toDelete.includes(n.id));
+    state.connections=state.connections.filter(c=>!toDelete.includes(c.from)&&!toDelete.includes(c.to));
+    selectedNodeId=null;selectedNodes.clear();renderNeurons();renderWorld();rebuildStatusPanels();playSound('delete');toast('Deleted '+toDelete.length+' nodes');
+    return;
+  }
+  if(selectedNodeId===null){toast('Select a node first');return;}
+  const node=state.neurons.find(n=>n.id===selectedNodeId);
+  if(node&&node.type==='trigger'){
+    if(node.label===state.creatureName.toLowerCase()){
+      if(!confirm('Delete '+state.creatureName+'? This removes the creature and all its nodes.')){return;}
+      const chain=getChainFrom(node.id);
+      const allIds=[node.id,...chain.map(n=>n.id)];
+      state.neurons=state.neurons.filter(n=>!allIds.includes(n.id));
+      state.connections=state.connections.filter(c=>!allIds.includes(c.from)&&!allIds.includes(c.to));
+      if(state.creatures.length>0){
+        const next=state.creatures.shift();
+        state.creatureName=next.name;state.creatureColor=next.color;
+        state.creatureX=next.x;state.creatureY=next.y;
+        document.getElementById('ed-creature-name').textContent=state.creatureName;
+        setCreatureFavicon();
+      } else {
+        state.creatureName='';state.creatureColor='#d4b896';
+        state.creatureX=-1;state.creatureY=-1;
+        document.getElementById('ed-creature-name').textContent='(none)';
+        setCreatureFavicon();
+      }
+    } else {
+      const crIdx=state.creatures.findIndex(cr=>cr.name.toLowerCase()===node.label);
+      if(crIdx!==-1){
+        delete creatureStatuses[state.creatures[crIdx].name.toLowerCase()];
+        state.creatures.splice(crIdx,1);
+      }
+      const chain=getChainFrom(node.id);
+      const allIds=[node.id,...chain.map(n=>n.id)];
+      state.neurons=state.neurons.filter(n=>!allIds.includes(n.id));
+      state.connections=state.connections.filter(c=>!allIds.includes(c.from)&&!allIds.includes(c.to));
+    }
+  } else {
+    state.neurons=state.neurons.filter(n=>n.id!==selectedNodeId);
+    state.connections=state.connections.filter(c=>c.from!==selectedNodeId&&c.to!==selectedNodeId);
+  }
+  selectedNodeId=null;selectedNodes.clear();renderNeurons();renderWorld();rebuildStatusPanels();playSound('delete');toast('Deleted');
+}
+function updateStatus(msg){const el=document.getElementById('neuron-status');if(msg){el.textContent=msg;el.classList.add('active');}else{el.textContent=`nodes: ${state.neurons.length} · conns: ${state.connections.length}`;el.classList.remove('active');}}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModals();closeAllDropdowns();if(connectMode){exitConnectMode();}}
+  if(e.key==='Delete'&&!connectMode&&!simRunning){
+    if(selectedNodes.size>1){
+      // Use deleteSelected which now handles everything
+      deleteSelected();
+    } else if(selectedNodeId){
+      deleteSelected();
+    }
+  }
+});
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+// ===== MUSIC ENGINE — multiple styles =====
+let musicCtx=null,musicPlaying=false,musicNodes=[];
+let musicStyle='calm';
+
+const MUSIC_STYLES={
+  calm:{
+    scale:[261.63,293.66,329.63,392.00,440.00,523.25],
+    pads:[130.81,164.81,196.00],
+    padVol:0.05,melVol:0.06,tempo:4500,padType:'sine',melType:'sine',
+    filter:400,harmony:1.5,harmVol:0.02
+  },
+  happy:{
+    scale:[261.63,293.66,329.63,349.23,392.00,440.00,493.88,523.25],
+    pads:[130.81,196.00,261.63],
+    padVol:0.04,melVol:0.08,tempo:2000,padType:'triangle',melType:'sine',
+    filter:800,harmony:2,harmVol:0.03
+  },
+  mysterious:{
+    scale:[261.63,277.18,311.13,349.23,369.99,415.30,466.16],
+    pads:[110.00,138.59,155.56],
+    padVol:0.05,melVol:0.05,tempo:5000,padType:'sine',melType:'triangle',
+    filter:300,harmony:1.335,harmVol:0.03
+  },
+  sad:{
+    scale:[220.00,246.94,261.63,293.66,329.63,349.23,392.00],
+    pads:[110.00,130.81,146.83],
+    padVol:0.06,melVol:0.05,tempo:5500,padType:'sine',melType:'sine',
+    filter:350,harmony:1.2,harmVol:0.02
+  },
+  intense:{
+    scale:[261.63,293.66,311.13,349.23,392.00,415.30,466.16,523.25],
+    pads:[130.81,155.56,174.61,196.00],
+    padVol:0.06,melVol:0.09,tempo:1800,padType:'sawtooth',melType:'square',
+    filter:600,harmony:1.5,harmVol:0.02
+  }
+};
+
+function toggleMusic(){
+  if(!musicCtx) musicCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(musicCtx.state==='suspended') musicCtx.resume();
+  musicPlaying=!musicPlaying;
+  document.getElementById('music-label').textContent=musicPlaying?'Stop':'Play';
+  if(musicPlaying) startMusic();
+  else stopMusic();
+}
+
+function changeMusicStyle(){
+  musicStyle=document.getElementById('music-select').value;
+  if(musicPlaying){stopMusic();musicPlaying=true;startMusic();}
+}
+
+function getStyle(){return MUSIC_STYLES[musicStyle]||MUSIC_STYLES.calm;}
+
+function startMusic(){
+  if(!musicCtx||!musicPlaying) return;
+  playPad();playMelodyLoop();
+}
+
+function playPad(){
+  if(!musicPlaying||!musicCtx) return;
+  const s=getStyle(),now=musicCtx.currentTime;
+  const note=s.pads[Math.floor(Math.random()*s.pads.length)];
+  // Main pad
+  const osc=musicCtx.createOscillator();
+  const gain=musicCtx.createGain();
+  const filter=musicCtx.createBiquadFilter();
+  osc.type=s.padType;osc.frequency.value=note;
+  filter.type='lowpass';filter.frequency.value=s.filter;
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(s.padVol,now+2);
+  gain.gain.linearRampToValueAtTime(s.padVol,now+6);
+  gain.gain.linearRampToValueAtTime(0,now+8);
+  osc.connect(filter);filter.connect(gain);gain.connect(musicCtx.destination);
+  osc.start(now);osc.stop(now+8);musicNodes.push(osc);
+  osc.onended=()=>{musicNodes=musicNodes.filter(n=>n!==osc);if(musicPlaying)setTimeout(playPad,300+Math.random()*700);};
+  // Harmony voice
+  const osc2=musicCtx.createOscillator();
+  const gain2=musicCtx.createGain();
+  osc2.type='triangle';osc2.frequency.value=note*s.harmony;
+  gain2.gain.setValueAtTime(0,now);
+  gain2.gain.linearRampToValueAtTime(s.harmVol,now+2);
+  gain2.gain.linearRampToValueAtTime(s.harmVol,now+5);
+  gain2.gain.linearRampToValueAtTime(0,now+7);
+  osc2.connect(gain2);gain2.connect(musicCtx.destination);
+  osc2.start(now);osc2.stop(now+7);musicNodes.push(osc2);
+}
+
+function playMelodyLoop(){
+  if(!musicPlaying||!musicCtx) return;
+  const s=getStyle(),now=musicCtx.currentTime;
+  const count=2+Math.floor(Math.random()*3);
+  for(let i=0;i<count;i++){
+    const delay=i*0.7+Math.random()*0.5;
+    const note=s.scale[Math.floor(Math.random()*s.scale.length)];
+    const osc=musicCtx.createOscillator();
+    const gain=musicCtx.createGain();
+    osc.type=s.melType;osc.frequency.value=note;
+    gain.gain.setValueAtTime(0,now+delay);
+    gain.gain.linearRampToValueAtTime(s.melVol,now+delay+0.08);
+    gain.gain.linearRampToValueAtTime(0,now+delay+1.0);
+    osc.connect(gain);gain.connect(musicCtx.destination);
+    osc.start(now+delay);osc.stop(now+delay+1.1);musicNodes.push(osc);
+  }
+  setTimeout(()=>{if(musicPlaying)playMelodyLoop();},s.tempo+Math.random()*2000);
+}
+
+function stopMusic(){
+  musicNodes.forEach(n=>{try{n.stop();}catch(e){}});musicNodes=[];
+}
+
+// ===== LAN MULTIPLAYER =====
+let lanWs=null;
+let lanLobbyId=null;
+let lanIsHost=false;
+let lanSyncTimer=null;
+
+function showLANLobbies(){
+  document.getElementById('modal-lan').classList.add('active');
+  connectLAN();
+}
+
+function connectLAN(){
+  const statusEl=document.getElementById('lan-status');
+  if(lanWs&&lanWs.readyState===WebSocket.OPEN){
+    statusEl.textContent='Connected';statusEl.style.color='var(--accent-green)';
+    lanWs.send(JSON.stringify({type:'get_lobbies'}));
+    return;
+  }
+  // Connect to same host that served this page
+  const wsProto=window.location.protocol==='https:'?'wss://':'ws://';
+  const wsUrl=wsProto+window.location.host;
+  statusEl.textContent='Connecting to '+wsUrl+'...';statusEl.style.color='var(--text-dim)';
+  try{
+    lanWs=new WebSocket(wsUrl);
+  }catch(e){
+    statusEl.textContent='Failed to connect. Is the server running?';statusEl.style.color='var(--accent-pink)';
+    return;
+  }
+  lanWs.onopen=()=>{
+    statusEl.textContent='Connected to LAN';statusEl.style.color='var(--accent-green)';
+    // Show host projects
+    renderHostProjects();
+  };
+  lanWs.onmessage=(ev)=>{
+    let msg;try{msg=JSON.parse(ev.data);}catch{return;}
+    if(msg.type==='lobby_list') renderLobbyList(msg.lobbies);
+    else if(msg.type==='hosted'){
+      lanLobbyId=msg.lobbyId;lanIsHost=true;
+      toast('Hosting! Others can now join.');
+      closeModals();
+      // Start syncing state periodically
+      lanSyncTimer=setInterval(()=>{
+        if(lanWs&&lanWs.readyState===WebSocket.OPEN){
+          lanWs.send(JSON.stringify({type:'sync_state',projectData:state}));
+        }
+      },1000);
+    }
+    else if(msg.type==='joined'){
+      lanLobbyId=msg.lobbyId;lanIsHost=false;
+      state=msg.projectData;
+      closeModals();openEditor();
+      toast('Joined '+msg.hostName+"'s project: "+msg.projectName);
+      // Start syncing
+      lanSyncTimer=setInterval(()=>{
+        if(lanWs&&lanWs.readyState===WebSocket.OPEN){
+          lanWs.send(JSON.stringify({type:'sync_state',projectData:state}));
+        }
+      },1000);
+    }
+    else if(msg.type==='sync_state'){
+      // Incoming sync from other player
+      const old=state.projectName;
+      state=msg.projectData;
+      if(document.getElementById('editor-screen').classList.contains('active')){
+        renderWorld();renderNeurons();updateStatusPanel();rebuildStatusPanels();
+      }
+    }
+    else if(msg.type==='guest_joined') toast('A guest joined your project!');
+    else if(msg.type==='guest_left') toast('A guest left.');
+    else if(msg.type==='lobby_closed'){
+      toast('Host closed the lobby.');lanLobbyId=null;clearInterval(lanSyncTimer);
+    }
+    else if(msg.type==='error') toast(msg.message);
+  };
+  lanWs.onclose=()=>{
+    statusEl.textContent='Disconnected';statusEl.style.color='var(--accent-pink)';
+    lanWs=null;
+  };
+  lanWs.onerror=()=>{
+    statusEl.textContent='Connection failed. Run: node server.js';statusEl.style.color='var(--accent-pink)';
+  };
+}
+
+function disconnectLAN(){
+  if(lanWs&&lanWs.readyState===WebSocket.OPEN){
+    if(lanLobbyId) lanWs.send(JSON.stringify({type:'leave_lobby'}));
+  }
+  lanLobbyId=null;lanIsHost=false;clearInterval(lanSyncTimer);
+}
+
+function renderLobbyList(lobbies){
+  const list=document.getElementById('lan-lobby-list');
+  if(lobbies.length===0){
+    list.innerHTML='<div style="color:var(--text-dim);text-align:center;padding:20px;font-size:13px">No active lobbies on your network</div>';
+    return;
+  }
+  list.innerHTML=lobbies.map(l=>`
+    <div class="saved-item" onclick="joinLobby('${l.id}')">
+      <div>
+        <div class="name">${l.projectName}</div>
+        <div class="date">by ${l.hostName} · ${l.guests} guest${l.guests!==1?'s':''}</div>
+      </div>
+      <div style="font-size:12px;color:var(--accent-green);font-weight:700">Join →</div>
+    </div>
+  `).join('');
+}
+
+function renderHostProjects(){
+  const saves=getSaves();
+  const list=document.getElementById('lan-host-projects');
+  const entries=Object.entries(saves);
+  if(entries.length===0){
+    list.innerHTML='<div style="color:var(--text-dim);text-align:center;padding:12px;font-size:12px">No saved projects. Create and save one first.</div>';
+    return;
+  }
+  list.innerHTML=entries.map(([k,v])=>`
+    <div class="saved-item" onclick="hostLobby('${k}')">
+      <div><div class="name">${v.projectName}</div><div class="date">${v.creatureName}</div></div>
+      <div style="font-size:12px;color:var(--accent-purple);font-weight:700">Host →</div>
+    </div>
+  `).join('');
+}
+
+function hostLobby(saveKey){
+  const saves=getSaves();
+  const proj=saves[saveKey];
+  if(!proj){toast('Project not found');return;}
+  const hostName=document.getElementById('lan-host-name').value.trim();
+  if(!hostName){toast('Enter your name first');document.getElementById('lan-host-name').focus();return;}
+  if(!lanWs||lanWs.readyState!==WebSocket.OPEN){toast('Not connected to server');return;}
+  state=proj;
+  lanWs.send(JSON.stringify({type:'host_lobby',hostName,projectName:proj.projectName,projectData:state}));
+  openEditor();
+}
+
+function joinLobby(lobbyId){
+  if(!lanWs||lanWs.readyState!==WebSocket.OPEN){toast('Not connected');return;}
+  const guestName=document.getElementById('lan-host-name').value.trim()||'Guest';
+  lanWs.send(JSON.stringify({type:'join_lobby',lobbyId,guestName}));
+}
+</script>
+</body>
+</html>
